@@ -10,7 +10,24 @@ document.documentElement.setAttribute('data-theme',m==='claro'?'light':'dark');d
    demonstrar o visual de celular no computador, inclusive em tela cheia (F11).
    O app roda igual, só que numa janela de 420px — é a largura que decide o visual. */
 /* dentro da moldura da apresentação: sem barra de rolagem (rola pela rodinha do mouse) */
-(function(){ try{ if(window.top!==window.self) document.documentElement.setAttribute('data-espelho','1'); }catch(e){} })();
+(function(){
+  try{ if(window.top===window.self) return; }catch(e){ return; }
+  document.documentElement.setAttribute('data-espelho','1');
+  /* halo seguindo o mouse e anel a cada clique, para a plateia enxergar onde você toca */
+  document.addEventListener('DOMContentLoaded', function(){
+    var h=document.createElement('div'); h.className='cur-halo'; document.body.appendChild(h);
+    document.addEventListener('mousemove', function(e){
+      h.classList.add('on'); h.style.left=e.clientX+'px'; h.style.top=e.clientY+'px'; });
+    document.addEventListener('mouseleave', function(){ h.classList.remove('on'); });
+    document.addEventListener('mousedown', function(e){
+      h.classList.add('ap');
+      var a=document.createElement('div'); a.className='cur-anel';
+      a.style.left=e.clientX+'px'; a.style.top=e.clientY+'px';
+      document.body.appendChild(a); setTimeout(function(){ a.remove(); }, 520);
+    });
+    document.addEventListener('mouseup', function(){ h.classList.remove('ap'); });
+  });
+})();
 (function(){
   try{
     if(location.search.indexOf('espelho=1')<0) return;
@@ -693,6 +710,15 @@ details.mais[open]{padding-bottom:4px}
 /* cliente preso no topo enquanto a pessoa rola o formulário */
 .modal .mbody .cli-fixo{position:sticky;top:-2px;z-index:4;background:var(--card);padding-top:8px;margin-bottom:12px}
 /* seta de voltar: só no celular, onde a janela ocupa a tela toda */
+/* apresentação: um halo segue o mouse e um anel marca cada clique */
+.cur-halo{position:fixed;width:30px;height:30px;border-radius:50%;border:2px solid var(--primary);
+  background:rgba(230,57,70,.18);box-shadow:0 0 14px rgba(230,57,70,.5);pointer-events:none;z-index:9998;
+  transform:translate(-50%,-50%);transition:width .09s ease,height .09s ease,opacity .15s;opacity:0}
+.cur-halo.on{opacity:1}
+.cur-halo.ap{width:20px;height:20px;background:rgba(230,57,70,.42)}
+.cur-anel{position:fixed;width:18px;height:18px;border-radius:50%;border:2px solid var(--primary);
+  pointer-events:none;z-index:9999;transform:translate(-50%,-50%);animation:cur-pulso .5s ease-out forwards}
+@keyframes cur-pulso{to{width:78px;height:78px;opacity:0;border-width:1px}}
 html[data-espelho="1"]{scrollbar-width:none;-ms-overflow-style:none}
 html[data-espelho="1"] *{scrollbar-width:none}
 html[data-espelho="1"] ::-webkit-scrollbar{width:0;height:0;display:none}
