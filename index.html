@@ -630,6 +630,30 @@ details.mais[open]{padding-bottom:4px}
 .bl > .det-sec::before{content:'';width:4px;height:16px;border-radius:3px;background:var(--primary);flex:0 0 auto}
 .bl > .det-sec + .det-sec,.bl > .det-sec:not(:first-child){margin-top:16px}
 .bl > .det-sec .mini{font-weight:500}
+/* ===== ficha do cliente no CELULAR (nov/2026): vira tela, com o faturamento do
+   mês em destaque e o resto em linhas que abrem. No computador nada muda. ===== */
+.cl-id{display:flex;gap:12px;align-items:flex-start;margin-bottom:14px}
+.cl-av{width:52px;height:52px;border-radius:14px;background:linear-gradient(140deg,#7b5cff,#5aa9ff);color:#fff;
+  display:flex;align-items:center;justify-content:center;font:800 17px 'Archivo',sans-serif;flex:0 0 auto}
+.cl-nome{font:800 19px 'Archivo',sans-serif;line-height:1.2}
+.cl-desde{font-size:13px;color:var(--muted);margin-top:3px}
+.cl-zap{width:46px;height:46px;border-radius:50%;background:#1fa855;color:#fff;display:flex;align-items:center;
+  justify-content:center;font-size:20px;flex:0 0 auto;text-decoration:none}
+.cl-card{background:var(--card-2);border:1px solid var(--border);border-radius:16px;padding:14px;margin-bottom:14px}
+.cl-fat{font:800 30px 'Archivo',sans-serif;letter-spacing:-1px;margin:2px 0 1px}
+.cl-bars{display:flex;align-items:flex-end;gap:4px;height:74px;margin-top:12px}
+.cl-bars i{flex:1;background:var(--primary);border-radius:3px 3px 0 0;opacity:.5;min-height:2px}
+.cl-bars i.on{opacity:1}
+.cl-tit{font:800 16px 'Archivo',sans-serif;margin:16px 0 9px;padding:0 2px}
+.cl-lista{background:var(--card-2);border:1px solid var(--border);border-radius:16px;padding:2px 13px}
+.cl-lin{display:flex;align-items:center;gap:11px;padding:12px 2px;border-bottom:1px solid var(--border);
+  width:100%;background:none;border-left:none;border-right:none;border-top:none;text-align:left;color:var(--text);cursor:pointer}
+.cl-lin:last-child{border-bottom:none}
+.cl-ico{width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:15px;flex:0 0 auto}
+.cl-lab{flex:1;font:600 14.5px 'Archivo',sans-serif;min-width:0}
+.cl-val{font:700 14.5px 'Archivo',sans-serif;white-space:nowrap;color:var(--muted)}
+.cl-val.ok{color:var(--green)}
+.cl-ch{color:var(--muted);font-size:15px;flex:0 0 auto}
 .bl .tb,.bl .it{background:var(--card)}
 #cli-eq .bl{margin-bottom:12px}
 /* cliente preso no topo enquanto a pessoa rola o formulário */
@@ -4277,7 +4301,8 @@ Object.assign(window, { abrirConta:abrirConta, pdPintar:pdPintar, verComprasPorD
   ctBulkExcel:ctBulkExcel, ctBulkContato:ctBulkContato, ctRelatorio:ctRelatorio,
   revisarTrocas:revisarTrocas, trocaDecidir:trocaDecidir, ctBulkCarteira:ctBulkCarteira, fcDonoMarcar:fcDonoMarcar,
   filAbrir:filAbrir, filTirar:filTirar,
-  verProdutosPorData:verProdutosPorData, pmModo:pmModo, pmOrd:pmOrd, pmEscala:pmEscala, fcPagMudou:fcPagMudou, credConcluir:credConcluir, fvPagMudou:fvPagMudou, pmPintar:pmPintar, pmExcel:pmExcel, marcarPerdido:marcarPerdido, renderPerdas:renderPerdas, apExcel:apExcel });
+  verProdutosPorData:verProdutosPorData, pmModo:pmModo, pmOrd:pmOrd, pmEscala:pmEscala, fcPagMudou:fcPagMudou, credConcluir:credConcluir, fvPagMudou:fvPagMudou,
+  cliParte:cliParte, pmPintar:pmPintar, pmExcel:pmExcel, marcarPerdido:marcarPerdido, renderPerdas:renderPerdas, apExcel:apExcel });
 Object.defineProperty(window, 'CT_SEL', { get:function(){ return CT_SEL; }, set:function(v){ CT_SEL=v; } });
 Object.defineProperty(window, 'HJ_FAZER', { get:function(){ return HJ_FAZER; } });
 Object.assign(window, { ngSeg:ngSeg, renderNegoc:renderNegoc, abrirNegoc:abrirNegoc, verNegoc:verNegoc, ngEtapa:ngEtapa, chipUnicoNg:chipUnicoNg,
@@ -5103,6 +5128,132 @@ function maisDetalhes(titulo, html){ return '<details class="mais"'+(simples()?'
    ===================================================================== */
 /* um pedaço da ficha dentro de um bloco; se não há conteúdo, não desenha a caixa */
 function blk(h){ return h ? '<div class="bl">'+h+'</div>' : ''; }
+/* o app mostra a ficha em tela de celular quando a janela é estreita */
+function ehCel(){ return window.innerWidth<=900; }
+function cliIni(n){ return cliIniciais(n); }
+/* 12 barrinhas do faturamento do cliente, com o mês atual aceso */
+function cliBarras(f, ms){
+  if(!f || !ms.length) return '';
+  var max=0; ms.forEach(function(m){ if((f[m]||0)>max) max=f[m]||0; });
+  if(!max) return '';
+  return '<div class="cl-bars">'+ms.map(function(m,i){
+    return '<i class="'+(i===ms.length-1?'on':'')+'" style="height:'+Math.max(3, Math.round((f[m]||0)/max*100))+'%" title="'+esc(nomeMes(m))+'"></i>'; }).join('')+'</div>';
+}
+function cliLin(ico, cor, lab, val, fn, id){
+  return '<button class="cl-lin" onclick="'+fn+'"><span class="cl-ico" style="background:'+cor+'22;color:'+cor+'">'+ico+'</span>'
+    +'<span class="cl-lab">'+lab+'</span><span class="cl-val"'+(id?' id="'+id+'"':'')+'>'+val+'</span><span class="cl-ch">›</span></button>';
+}
+/* corpo da ficha no celular */
+function fichaCel(c){
+  var e=erpDe(c), u=ultimaCompra(c), d=diasSemComprar(c), f=fatCliente(c), ms=mesesFat();
+  var mA=ms[ms.length-1], m1=ms[ms.length-2];
+  var vA=(f&&f[mA])||0, v1=(f&&f[m1])||0;
+  var dif=(v1>0 && vA>0) ? Math.round((vA-v1)/v1*100) : null;
+  var desde=[];
+  if(c.criadoEm) desde.push('na carteira desde '+nomeMes(String(c.criadoEm).slice(0,7)));
+  var cr=credEstado(c);
+  var h='<div class="cl-id"><div class="cl-av">'+esc(cliIni(c.nome))+'</div>'
+    +'<div style="flex:1;min-width:0"><div class="cl-nome">'+esc(c.nome||'—')+'</div>'
+    +'<div class="cl-desde">'+esc([c.cidade, c.rota?'rota '+c.rota:''].filter(Boolean).join(' · ')||'—')
+    +(estrelaComodato(c)?' · <b style="color:var(--red)">C</b> comodato':'')+'</div>'
+    +(desde.length?'<div class="cl-desde">'+esc(desde.join(' · '))+'</div>':'')+'</div>'
+    +(c.telefone?'<a class="cl-zap" href="https://wa.me/55'+String(c.telefone).replace(/\D/g,'')+'" target="_blank" rel="noopener">✆</a>':'')
+    +'</div>';
+  h+='<div class="cl-card"><div class="det-sec" style="margin:0 0 2px;border:none;padding:0">Faturamento de '+esc(nomeMes(mA))+'</div>'
+    +'<div class="cl-fat">'+(vA?fmtRS0(vA):'—')+'</div>'
+    +'<div class="mini">'+(dif!=null?(dif>=0?'▲ ':'▼ ')+Math.abs(dif)+'% sobre '+nomeMes(m1)+' · ':'')
+    +(u?'última compra '+quandoRelativo(u):'sem compra registrada')+'</div>'
+    + cliBarras(f, ms)+'</div>';
+  if(cr) h+='<div class="alert" style="border-color:'+cr.cor+'"><b style="color:'+cr.cor+'">'+esc(cr.txt)+'</b> <span class="mini">'+esc(cr.det)+'</span></div>';
+  var qd=queda(c);
+  if(qd) h+='<div class="alert a-err">↓ Comprou '+qd.pct+'% menos em '+nomeMes(qd.mes)+' do que no mês anterior.</div>';
+  var id="'"+c.id+"'";
+  h+='<div class="cl-tit">Resumo</div><div class="cl-lista">'
+    + cliLin('🧾','#2bb673','Média por pedido','…','cliParte('+id+',\'media\')','cl-media')
+    + cliLin('🛒','#2bb673','Pedidos','…','verComprasPorData('+id+')','cl-ped')
+    + cliLin('📦','#5aa9ff','Produtos que compra','…','verProdutosPorData('+id+')','cl-prod')
+    + cliLin('⏱','#f5b013','Último pedido','…','verComprasPorData('+id+')','cl-ult')
+    +'</div>';
+  var sg=sugestoesDe(c), nOp=sg?(sg.parou.length+sg.falta.length):0;
+  var ngs=negocs.filter(function(n){ return n.clienteId===c.id; });
+  var ss=sols.filter(function(s){ return s.clienteId===c.id || (c.erpId && s.clienteErpId===c.erpId); });
+  var abertas=ss.filter(function(s){ return ['aberta','andamento'].indexOf(s.status)>=0; }).length;
+  h+='<div class="cl-tit">O que fazer</div><div class="cl-lista">'
+    + cliLin('💡','#f5b013','Oportunidades', nOp?String(nOp):'nenhuma','cliParte('+id+',\'op\')')
+    + cliLin('🤝','#7b5cff','Negociações', ngs.length?String(ngs.length):'nenhuma','cliParte('+id+',\'ng\')')
+    + cliLin('⌖','#e63946','Próximo contato', (c.proxContato?fmtDiaCurto(c.proxContato):'sem data'),'cliParte('+id+',\'px\')')
+    + cliLin('✉','#5aa9ff','Solicitações', (abertas?abertas+' aberta'+(abertas>1?'s':''):(ss.length?String(ss.length):'nenhuma')),'cliParte('+id+',\'sol\')')
+    +'</div>';
+  h+='<div class="cl-tit">Detalhes</div><div class="cl-lista">'
+    + cliLin('▦','#5aa9ff','Produtos por data','12 meses','verProdutosPorData('+id+')')
+    + cliLin('📋','#5aa9ff','Pedidos por lista','90 dias','verComprasPorData('+id+')')
+    + cliLin('🧊','#2bb673','Equipamentos em comodato','…','cliParte('+id+',\'eq\')','cl-eqn')
+    + cliLin('📇','#8a8f98','Cadastro e contato','ver','cliParte('+id+',\'cad\')')
+    + cliLin('🕘','#8a8f98','Histórico de contatos','ver','cliParte('+id+',\'hist\')')
+    +'</div>';
+  return h;
+}
+/* abre uma parte da ficha numa janela própria, reaproveitando o que a ficha do
+   computador já monta. O botão Voltar traz de volta para a tela do cliente. */
+function cliParte(cid, qual){
+  var c=clientePorId(cid); if(!c) return;
+  var voltar={ txt:'← Voltar', cls:'btn-ghost', fn:function(){ verCliente(cid); } };
+  var T={ op:'Oportunidades', ng:'Negociações', px:'Próximo contato', sol:'Solicitações',
+          eq:'Equipamentos em comodato', cad:'Cadastro e contato', hist:'Histórico de contatos',
+          media:'Média por pedido' };
+  var corpo='', botoes=[voltar];
+  if(qual==='op'){
+    corpo=oportunidadesHtml(c) || '<div class="empty">Nada a sugerir para este cliente por enquanto.</div>';
+  } else if(qual==='ng'){
+    corpo=ngFichaHtml(c) || '<div class="empty">Nenhuma negociação com este cliente.</div>';
+    if(podeEditar(c)) botoes=[voltar,{ txt:'+ Nova negociação', fn:function(){ abrirNegoc(null, cid); } }];
+  } else if(qual==='px'){
+    corpo='<div class="det"><div><span>Marcado para</span><b'+(contatoAtrasado(c)?' style="color:var(--red)"':'')+'>'
+      +(c.proxContato?fmtDia(c.proxContato)+' · '+quandoRelativo(c.proxContato):'sem data')+'</b></div>'
+      +'<div><span>Último contato</span><b>'+(c.ultimoContato?fmtDia(c.ultimoContato)+' · '+quandoRelativo(c.ultimoContato):'—')+'</b></div>'
+      +(c.proxObs?'<div style="grid-column:1/-1"><span>Lembrete</span><b>'+esc(c.proxObs)+'</b></div>':'')+'</div>'
+      +(podeEditar(c)?'<div class="chips"><span class="mini" style="align-self:center">Remarcar:</span>'
+        +[7,15,30].map(function(n){ return '<button class="chip" onclick="remarcar(\''+cid+'\','+n+',this)">+'+n+' dias</button>'; }).join('')+'</div>':'');
+    botoes=[voltar,{ txt:'⌖ Registrar contato', fn:function(){ abrirVisita(cid); } }];
+  } else if(qual==='sol'){
+    var ss=sols.filter(function(s){ return s.clienteId===cid || (c.erpId && s.clienteErpId===c.erpId); });
+    corpo=ss.length ? ss.slice(0,20).map(cartaoSol).join('') : '<div class="empty">Nenhuma solicitação deste cliente.</div>';
+    botoes=[voltar,{ txt:'✉ Nova solicitação', fn:function(){ abrirSolic(null, cid); } }];
+  } else if(qual==='eq'){
+    corpo='<div id="cli-eq"><div class="empty">Lendo os equipamentos…</div></div>';
+  } else if(qual==='cad'){
+    corpo=cadastroHtml(c);
+    if(podeEditar(c)) botoes=[voltar,{ txt:'⊗ Perdido', cls:'btn-ghost', fn:function(){ marcarPerdido(cid); } },
+                              { txt:'✎ Editar', fn:function(){ abrirCliente(cid); } }];
+  } else if(qual==='hist'){
+    corpo='<div id="cli-hist"><div class="empty">Carregando…</div></div>';
+  } else if(qual==='media'){
+    corpo='<div id="cl-media-corpo"><div class="empty">Lendo os pedidos…</div></div>';
+  }
+  abrirModal({ titulo:T[qual]||'', sub:esc(c.nome||''), wide:true, corpo:corpo, botoes:botoes });
+  if(qual==='eq') eqFichaPreencher(c);
+  if(qual==='hist') cliHistorico(c);
+  if(qual==='media') cliResumo(c, true);
+}
+/* o cadastro, em texto, serve para a janela do celular e para a ficha do computador */
+function cadastroHtml(c){
+  var pr=(c.precos||[]).filter(function(p){ return p.p; });
+  return '<div class="det">'
+    +'<div><span>Situação</span><b>'+({cliente:'Cliente',prospect:'Prospect',inativo:'Inativo'}[c.situacao]||'Cliente')+'</b></div>'
+    +(c.razao?'<div><span>Razão social</span><b>'+esc(c.razao)+'</b></div>':'')
+    +(c.cnpj?'<div><span>CNPJ / CPF</span><b>'+esc(c.cnpj)+'</b></div>':'')
+    +(c.endereco?'<div><span>Endereço</span><b>'+esc(c.endereco)+'</b></div>':'')
+    +'<div><span>Cidade · rota</span><b>'+esc([c.cidade, c.rota?'rota '+c.rota:''].filter(Boolean).join(' · ')||'—')+'</b></div>'
+    +'<div><span>Pessoa de contato</span><b>'+esc(c.contato||'—')+'</b></div>'
+    +'<div><span>Telefone</span><b>'+(c.telefone?telLink(c.telefone):'—')+'</b></div>'
+    +(U.ver?'<div><span>Carteira de</span><b>'+esc(c.donoNome||'sem vendedor')+(c.donoFixo===true?' 🔒':'')+'</b></div>':'')
+    +(c.pagamento?'<div><span>Pagamento</span><b>'+(c.pagamento==='boleto'?('boleto'+(c.credPrazo?' '+c.credPrazo+' dias':'')):'à vista')+'</b></div>':'')
+    +'<div><span>Fornecedor atual</span><b>'+esc(c.fornecedor||'—')+'</b></div>'
+    +'<div><span>Total mensal estimado</span><b class="mono">'+(c.totalMensal?fmtRS(c.totalMensal):'—')+'</b></div></div>'
+    +(pr.length?'<table class="tb" style="margin-top:10px"><tr><th>Produto</th><th class="r">Preço</th><th>Unid.</th></tr>'
+      +pr.map(function(p){ return '<tr><td>'+esc(p.p)+'</td><td class="r">'+(p.v!=null?fmtRS(p.v):'—')+'</td><td>'+esc(p.u||'')+'</td></tr>'; }).join('')+'</table>':'')
+    +(c.obs?'<div class="det-txt" style="margin-top:10px">'+esc(c.obs)+'</div>':'');
+}
 function verCliente(id){
   var c=clientePorId(id); if(!c) return;
   var e=erpDe(c), u=ultimaCompra(c), d=diasSemComprar(c), f=fatDe(c);
@@ -5153,16 +5304,22 @@ function verCliente(id){
   if(ss.length) corpo+=blk('<div class="det-sec">Solicitações</div>'+ss.slice(0,10).map(cartaoSol).join(''));
   corpo+='<div class="bl"><div class="det-sec">Histórico de contatos</div><div id="cli-hist"><div class="empty">Carregando…</div></div></div>';
 
-  abrirModal({ titulo:esc(c.nome), sub:esc([c.cidade, c.situacao==='prospect'?'prospect':''].filter(Boolean).join(' · '))+'<span id="cli-tarja"></span>', wide:true, corpo:'<div id="cli-cred"></div>'+corpo,
+  var cel=ehCel();
+  if(cel) corpo=fichaCel(c);
+  abrirModal({ titulo:esc(c.nome), sub:esc([c.cidade, c.situacao==='prospect'?'prospect':''].filter(Boolean).join(' · '))+'<span id="cli-tarja"></span>', wide:true, corpo:(cel?'':'<div id="cli-cred"></div>')+corpo,
     botoes:[].concat(podeEditar(c)?[{ txt:'✎ Editar', cls:'btn-ghost', fn:function(){ abrirCliente(c.id); } },
         { txt:(c.perdido===true?'↺ Reativar':'⊗ Perdido'), cls:'btn-ghost', fn:function(){ marcarPerdido(c.id); } }]:[], [
       { txt:'✉ Solicitação', cls:'btn-ghost', fn:function(){ abrirSolic(null, c.id); } },
       { txt:'⌖ Registrar contato', fn:function(){ abrirVisita(c.id); } }
     ])});
+  if(cel){ cliResumo(c); eqGarantirLista(function(){ var e=$('cl-eqn'); if(e){ var m=eqComIdx(); e.textContent=(m&&m[c.id])?'tem':'nenhum'; } }); return; }
   credFaixa(c);
   eqFichaPreencher(c);
-  /* todo o histórico: pela ficha e, se ligado ao ERP, também os contatos
-     feitos quando o cliente ainda não estava na carteira */
+  cliHistorico(c);
+}
+/* todo o histórico de contatos: pela ficha e, se ligado ao ERP, também os
+   contatos feitos quando o cliente ainda não estava na carteira */
+function cliHistorico(c){
   var cv=collection(db,'comVisitas'), dono=U.ver?[]:[where('donoUid','==',U.uid)];
   var qs=[ query.apply(null, [cv, where('clienteId','==',c.id)].concat(dono)) ];
   if(c.erpId) qs.push(query.apply(null, [cv, where('clienteErpId','==',c.erpId)].concat(dono)));
@@ -5173,6 +5330,57 @@ function verCliente(id){
     l.forEach(function(v){ if(!visitas.some(function(x){ return x.id===v.id; })) visitasExtra[v.id]=v; });
     el.innerHTML=l.length ? l.map(cartaoVisita).join('') : '<div class="empty">Nenhum contato registrado.</div>';
   }).catch(function(e){ var el=$('cli-hist'); if(el) el.innerHTML='<div class="alert a-err">Não foi possível ler o histórico: '+esc(e.code||e.message)+'</div>'; });
+}
+/* números do resumo (pedidos, média, produtos, último pedido), a partir das
+   compras dia a dia que o robô guarda por loja. detalhe=true desenha a janela. */
+function cliResumo(c, detalhe){
+  lpIdx().then(function(idx){
+    var lojas=lpLojasDoCliente(c, idx);
+    if(!lojas.length) throw new Error('sem lojas');
+    return Promise.all(lojas.map(function(k){ return LP_DOCS[k] ? Promise.resolve(LP_DOCS[k])
+        : getDoc(doc(db,'comercialLojaProd',k)).then(function(sn){ LP_DOCS[k]=sn.exists()?(sn.data()||{}):{}; return LP_DOCS[k]; }); }));
+  }).then(function(docs){
+    var dias={}, prods={};
+    docs.forEach(function(d){
+      Object.keys(d.compras||{}).forEach(function(cod){
+        prods[cod]=1;
+        String(d.compras[cod]||'').split(';').forEach(function(t){
+          if(!t) return; var p=t.split('|'); if(!p[0]) return;
+          dias[p[0]]=(dias[p[0]]||0)+(+p[2]||0);
+        });
+      });
+    });
+    var ds=Object.keys(dias).sort(), n=ds.length;
+    var tot=ds.reduce(function(a,k){ return a+dias[k]; },0);
+    var med=n?tot/n:0, ult=n?ds[ds.length-1]:'';
+    var por=function(id,txt){ var e=$(id); if(e){ e.textContent=txt; e.className='cl-val'; } };
+    por('cl-media', med?fmtRS0(med):'—');
+    por('cl-ped', n?String(n):'—');
+    por('cl-prod', Object.keys(prods).length?String(Object.keys(prods).length):'—');
+    por('cl-ult', ult?(fmtDiaCurto(ult)+' · '+fmtRS0(dias[ult])):'—');
+    var box=$('cl-media-corpo');
+    if(box && detalhe){
+      if(!n){ box.innerHTML='<div class="empty">Sem pedidos no período que o robô guarda.</div>'; return; }
+      var vals=ds.map(function(k){ return { d:k, v:dias[k] }; }).sort(function(a,b){ return b.v-a.v; });
+      var prim=ds[0], d1=new Date(prim), d2=new Date(ult);
+      var semanas=Math.max(1, Math.round((d2-d1)/(7*864e5)));
+      box.innerHTML='<div class="cl-card"><div class="det-sec" style="border:none;padding:0;margin:0 0 2px">Média por pedido</div>'
+        +'<div class="cl-fat" style="color:var(--green)">'+fmtRS0(med)+'</div>'
+        +'<div class="mini">'+n+' pedido'+(n===1?'':'s')+' · '+fmtRS0(tot)+' de '+fmtDia(prim)+' a '+fmtDia(ult)+'</div></div>'
+        +'<div class="cl-lista">'
+        +'<div class="cl-lin"><span class="cl-lab">Maior pedido</span><span class="cl-val ok">'+fmtDiaCurto(vals[0].d)+' · '+fmtRS0(vals[0].v)+'</span></div>'
+        +'<div class="cl-lin"><span class="cl-lab">Menor pedido</span><span class="cl-val">'+fmtDiaCurto(vals[vals.length-1].d)+' · '+fmtRS0(vals[vals.length-1].v)+'</span></div>'
+        +'<div class="cl-lin"><span class="cl-lab">Pedidos por semana</span><span class="cl-val">'+(n/semanas).toFixed(1).replace('.',',')+'</span></div>'
+        +'<div class="cl-lin"><span class="cl-lab">Produtos diferentes</span><span class="cl-val">'+Object.keys(prods).length+'</span></div>'
+        +'</div>';
+    }
+  }).catch(function(e){
+    console.warn('resumo do cliente:', e);
+    ['cl-media','cl-ped','cl-prod','cl-ult'].forEach(function(id){ var el=$(id); if(el) el.textContent='—'; });
+    var box=$('cl-media-corpo');
+    if(box) box.innerHTML='<div class="empty">Não foi possível ler os pedidos deste cliente'
+      + ((e&&e.message==='sem lojas')?' (ele não foi achado na base de compras por loja).':'.')+'</div>';
+  });
 }
 var visitasExtra={};
 function remarcar(id, n, el){
