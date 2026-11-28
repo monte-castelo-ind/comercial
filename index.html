@@ -1771,7 +1771,10 @@ function carregarEquip(forcar){
 function eqNomes(n){                              /* "62.627.888 FULANO" casa com "FULANO" e vice-versa */
   n=String(n||'').replace(/\t/g,' ').trim(); if(!n) return [];
   var sem=n.replace(/^[\d.\/\-\s]{6,}(?=[A-Za-zÀ-ú])/, '');
-  return [normEmp(n), normEmp(sem)].filter(function(x, i, a){ return x && a.indexOf(x)===i; });
+  /* a planilha de equipamentos marca a loja entre parênteses — "FULANO LTDA (CRUZEIRO)".
+     Guarda também o nome sem isso, senão a loja nunca casa com o cliente da carteira. */
+  var semLoja=sem.replace(/\s*\([^)]*\)\s*$/, '').trim();
+  return [normEmp(n), normEmp(sem), normEmp(semLoja)].filter(function(x, i, a){ return x && a.indexOf(x)===i; });
 }
 function eqData(v){                               /* data da planilha → AAAA-MM-DD ('' se não for data) */
   if(v===null || v===undefined || v==='') return '';
@@ -1861,14 +1864,17 @@ function eqComIdx(){
   EQ.docs.forEach(function(d){
     if(!(d.itens||[]).length) return;
     if(d.clienteId) m[d.clienteId]=1;
-    var e=normEmp(d.cliente||''); if(e) n[e]=1;
+    /* casa pelo nome do mesmo jeito que o resto do app (tira o CNPJ da frente, LTDA, ME…) */
+    eqNomes(d.cliente||'').forEach(function(k){ n[k]=1; });
   });
   EQ_IDX={ id:m, nome:n }; EQ_IDXN=EQ.docs.length; return EQ_IDX;
 }
 function temComodato(c){
   var x=eqComIdx(); if(!x || !c) return false;
   if(x.id[c.id]) return true;
-  return !![c.nome, c.erpNome].some(function(n){ n=normEmp(n); return n && x.nome[n]; });
+  var e=erpDe(c);
+  return [c.nome, c.erpNome, e&&e.n, e&&e.nErp].filter(Boolean).some(function(nm){
+    return eqNomes(nm).some(function(k){ return x.nome[k]; }); });
 }
 function estrelaComodato(c){
   try{ return temComodato(c) ? '<span class="ct-com" title="Tem equipamento em comodato (alguma loja desta rede)">C</span>' : ''; }
@@ -2687,7 +2693,9 @@ function renderEqVinc(){
   topo.innerHTML='<div class="mini" style="margin-bottom:12px">'+EQ.docs.length+' clientes na planilha · <b>'+nSem+'</b> sem vínculo'
     + (nErp?' · '+nErp+' ligados só ao ERP (fora da carteira do app)':'')
     + (nSug?' · <b>'+nSug+'</b> com sugestão (conferir pelo endereço e tocar em ✓ Usar)':'')
-    + '. A ligação fica guardada e vale nas próximas atualizações da planilha.'+(EV.end?'':' <span class="mini">(lendo endereços…)</span>')+'</div>';
+    + '. A ligação fica guardada e vale nas próximas atualizações da planilha.'+(EV.end?'':' <span class="mini">(lendo endereços…)</span>')+'</div>'
+    + (nSug?'<div style="margin:-4px 0 12px"><button class="btn btn-sm" onclick="evUsarTodas(this)">✓ Usar todas as sugestões ('+nSug+')</button>'
+        +' <span class="mini">confira pelo endereço antes — dá para desligar uma a uma depois</span></div>':'');
   if(!l.length){ lista.innerHTML='<div class="empty">Nada nesse filtro.</div>'; return; }
   lista.innerHTML=l.slice(0, EV.lim).map(function(d, i){
     var c=eqCliDe(d), e=!c && d.erpId && erp[d.erpId], sug=!c && EV.sug[d.id];
@@ -2705,6 +2713,41 @@ function renderEqVinc(){
       + '</div></div>';
   }).join('') + (l.length>EV.lim ? '<div style="text-align:center;margin:10px 0 20px"><button class="btn btn-ghost" onclick="EV.lim+=60;renderEqVinc()">Mostrar mais ('+(l.length-EV.lim)+')</button></div>' : '');
   EV.ops=ops;
+}
+/* aplica de uma vez todas as sugestões que o app achou, em lotes de 200 gravações */
+function evUsarTodas(el){
+  if(!U.admin) return;
+  var l=(EQ.docs||[]).filter(function(d){ return EV.sug[d.id] && !d.clienteId && !d.erpId; });
+  if(!l.length){ toast('Nenhuma sugestão para aplicar.'); return; }
+  if(!confirm('Ligar '+l.length+' cliente(s) da planilha às sugestões que o app achou?\n\n'
+    +'Dá para desfazer um por um depois, em "desligar".')) return;
+  var pare=ocupado(el,'Ligando…'), feitos=0, erro=null;
+  var passo=function(i){
+    if(i>=l.length || erro){
+      pare();
+      if(erro) falha('ligar os clientes')(erro);
+      else toast(feitos+' cliente(s) ligados.');
+      render(); return;
+    }
+    var fatia=l.slice(i, i+200), lote=writeBatch(db), vinc={};
+    fatia.forEach(function(d){
+      var cid=EV.sug[d.id].alvo;
+      var erpId=String(cid).indexOf('erp:')===0 ? cid.slice(4) : '';
+      var c=erpId ? (clientes.filter(function(x){ return x.erpId===erpId; })[0]||null) : clientePorId(cid);
+      if(!c && !(erpId && erp[erpId])) return;
+      var dados={ clienteId:c?c.id:'', donoUid:c?(c.donoUid||''):(d.donoUid||''), erpId:c?(c.erpId||''):erpId };
+      vinc[d.id]=cid;
+      lote.update(doc(db,'comEquipamentos',d.id), dados);
+      Object.assign(d, dados);
+      feitos++;
+    });
+    lote.set(doc(db,'comConfig','app'), { equipVinc:vinc }, { merge:true });
+    lote.commit().then(function(){
+      CFG.equipVinc=Object.assign(CFG.equipVinc||{}, vinc);
+      passo(i+200);
+    }).catch(function(e){ erro=e; passo(l.length); });
+  };
+  passo(0);
 }
 function evBuscar(i){
   var inp=$('evq-'+i), box=$('evr-'+i); if(!inp || !box) return;
@@ -4443,7 +4486,7 @@ document.addEventListener('click', function(e){ var w=$('warnWrap'); if(w && !w.
 Object.assign(window, { irAviso:irAviso, toggleAvisos:toggleAvisos });
 Object.assign(window, { abrirConta:abrirConta, pdPintar:pdPintar, verComprasPorData:verComprasPorData, guiaIr:guiaIr, abrirGuia:abrirGuia, cmpAtualizar:cmpAtualizar, cmpSet:cmpSet, cmpOcultar:cmpOcultar, verCompraProduto:verCompraProduto, cmMov:cmMov, cmRecolhaPintar:cmRecolhaPintar, navMenu:navMenu, ngExtraPintar:ngExtraPintar, editarSolic:editarSolic, abrirBusca:abrirBusca, buscaPintar:buscaPintar, alternarValores:alternarValores, ctSel:ctSel, ctSelTodos:ctSelTodos,
   ctBulkExcel:ctBulkExcel, ctBulkContato:ctBulkContato, ctRelatorio:ctRelatorio,
-  revisarTrocas:revisarTrocas, trocaDecidir:trocaDecidir, ctBulkCarteira:ctBulkCarteira, fcDonoMarcar:fcDonoMarcar, modoApresentacao:modoApresentacao,
+  revisarTrocas:revisarTrocas, trocaDecidir:trocaDecidir, ctBulkCarteira:ctBulkCarteira, fcDonoMarcar:fcDonoMarcar, modoApresentacao:modoApresentacao, evUsarTodas:evUsarTodas,
   filAbrir:filAbrir, filTirar:filTirar,
   verProdutosPorData:verProdutosPorData, pmModo:pmModo, pmOrd:pmOrd, pmEscala:pmEscala, pmAbrirProd:pmAbrirProd, pmLoja:pmLoja,
   pmLojasAbrir:pmLojasAbrir, pmLojasTodas:pmLojasTodas, pmLojasMudou:pmLojasMudou, fcPagMudou:fcPagMudou, credConcluir:credConcluir, fvPagMudou:fvPagMudou,
@@ -5555,6 +5598,7 @@ function cliLojasCad(c){
           var cnpj=x.d?String(x.d).replace(/^(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})$/,'$1.$2.$3/$4-$5'):'';
           return '<div class="cl-card" style="margin-bottom:10px"><b>'+esc(x.n||k)+'</b>'
             + (cnpj?'<div class="mini">CNPJ '+esc(cnpj)+'</div>':'')
+            + (x.en?'<div class="mini">📍 '+esc(x.en)+'</div>':'')
             + '<div class="mini">'+esc([x.ci, x.b, x.r?'rota '+x.r:''].filter(Boolean).join(' · ')||'—')+'</div>'
             + (x.u?'<div class="mini">última compra em '+esc(nomeMes(x.u))+'</div>':'')
             + (x.c?'<div class="mini">código no ERP '+esc(x.c)+(x.l?' · loja '+esc(x.l):'')+'</div>':'')
@@ -8324,8 +8368,11 @@ function verProdutosPorData(cid){
       .then(function(docs){
         var nomes=idx.produtos||{};
         /* nome de cada loja, para o seletor: cidade e bairro diferenciam as lojas da rede */
-        var lojaNomes={}; lojas.forEach(function(k){ var x=(idx.lojas||{})[k]||{};
-          lojaNomes[k]=[x.ci, x.b, x.r?'rota '+x.r:''].filter(Boolean).join(' · ') || (x.n||k); });
+        var lojaNomes={}, lojaEnd={};
+        lojas.forEach(function(k){ var x=(idx.lojas||{})[k]||{};
+          lojaNomes[k]=[x.ci, x.b, x.r?'rota '+x.r:''].filter(Boolean).join(' · ') || (x.n||k);
+          /* endereço da loja: rua e número vêm do robô (campo en); sem eles, fica o bairro */
+          lojaEnd[k]=[x.en, x.b].filter(Boolean).join(' · '); });
         var LD={}, colD={}, temDia=false, LM={}, colM={};
         var ms=[], d0=new Date();
         for(var i=11;i>=0;i--){ var dd=new Date(d0.getFullYear(), d0.getMonth()-i, 1); ms.push(dd.getFullYear()+'-'+String(dd.getMonth()+1).padStart(2,'0')); }
@@ -8375,7 +8422,8 @@ function verProdutosPorData(cid){
                 + '<button class="btn btn-sm btn-ghost" onclick="pmLojasTodas(0)">Limpar</button></div>'
                 + lojas.map(function(k){ var x=(idx.lojas||{})[k]||{};
                     return '<label class="chk pm-lj"><input type="checkbox" checked value="'+esc(k)+'" onchange="pmLojasMudou()"> '
-                      +'<span>'+esc(lojaNomes[k]||k)+(x.c?'<span class="mini"> · cód '+esc(x.c)+(x.l?'-'+esc(x.l):'')+'</span>':'')+'</span></label>'; }).join('')
+                      +'<span>'+esc(lojaNomes[k]||k)+(x.c?'<span class="mini"> · cód '+esc(x.c)+(x.l?'-'+esc(x.l):'')+'</span>':'')
+                      +(lojaEnd[k]?'<div class="mini">📍 '+esc(lojaEnd[k])+'</div>':'')+'</span></label>'; }).join('')
                 + '</div></div>'
               : '')
           + '<div id="pm-tab"></div><div class="mini" id="pm-nota" style="margin-top:9px"></div>');
