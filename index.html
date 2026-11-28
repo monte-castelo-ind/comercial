@@ -5,7 +5,36 @@
    no lugar do laranja. Escuro grafite é o padrão; a versão clara fica guardada
    em mc_com_modo. Não usa as paletas nem o claro/escuro dos outros apps. */
 (function(){var m='escuro';try{if(localStorage.getItem('mc_com_modo')==='claro')m='claro';}catch(e){}
-document.documentElement.setAttribute('data-theme',m==='claro'?'light':'dark');document.documentElement.setAttribute('data-mc','comercial');})();</script>
+document.documentElement.setAttribute('data-theme',m==='claro'?'light':'dark');document.documentElement.setAttribute('data-mc','comercial');})();
+/* MODO APRESENTAÇÃO (?espelho=1): mostra o app dentro de uma moldura estreita, para
+   demonstrar o visual de celular no computador, inclusive em tela cheia (F11).
+   O app roda igual, só que numa janela de 420px — é a largura que decide o visual. */
+(function(){
+  try{
+    if(location.search.indexOf('espelho=1')<0) return;
+    var u=location.pathname;
+    document.open();
+    document.write('<!doctype html><html lang="pt-BR" data-theme="dark"><head><meta charset="utf-8">'
+      +'<meta name="viewport" content="width=device-width,initial-scale=1">'
+      +'<title>Comercial · apresentação</title><style>'
+      +'html,body{height:100%;margin:0;background:#0b0b0d;overflow:hidden;font-family:system-ui,sans-serif}'
+      +'.palco{height:100%;display:flex;align-items:center;justify-content:center}'
+      +'.fone{width:420px;height:880px;border:10px solid #23242a;border-radius:42px;overflow:hidden;'
+      +'box-shadow:0 30px 80px rgba(0,0,0,.6);background:#000;transform-origin:center center}'
+      +'.fone iframe{width:100%;height:100%;border:0;display:block}'
+      +'.sair{position:fixed;top:14px;right:16px;z-index:5;background:#1b1c21;color:#e8e8ea;border:1px solid #33343b;'
+      +'border-radius:20px;padding:8px 14px;font:600 13px system-ui;cursor:pointer}'
+      +'.dica{position:fixed;bottom:12px;left:0;right:0;text-align:center;color:#6b6d76;font:500 12px system-ui}'
+      +'</style></head><body><button class="sair" onclick="location.href=\''+u+'\'">✕ Sair da apresentação</button>'
+      +'<div class="palco"><div class="fone" id="fone"><iframe src="'+u+'" title="App Comercial"></iframe></div></div>'
+      +'<div class="dica">Aperte F11 para tela cheia · Esc para sair</div>'
+      +'<script>function ajustar(){var f=document.getElementById("fone");'
+      +'var e=Math.min((window.innerHeight-40)/880,(window.innerWidth-40)/420);'
+      +'f.style.transform="scale("+e.toFixed(3)+")";}'
+      +'window.addEventListener("resize",ajustar);ajustar();<\/script></body></html>');
+    document.close();
+  }catch(e){ console.warn('espelho:', e); }
+})();</script>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <title>Comercial · Monte Castelo</title>
@@ -1321,6 +1350,12 @@ main{min-width:0;overflow-x:clip}
         <div class="fld" style="max-width:260px"><label>Avisar depois de quantos dias sem compra</label>
           <input type="number" id="cfg-dias" min="5" max="365" step="1"></div>
         <button class="btn" onclick="salvarConfig()">Salvar configurações</button>
+      </div>
+      <div class="card" style="max-width:640px;margin-top:16px">
+        <div class="sect">Apresentação</div>
+        <p class="mini" style="margin-top:0">Mostra o app numa moldura de celular, do tamanho que os vendedores usam.
+          Serve para apresentar no projetor: dá para deixar em tela cheia com F11 e o visual continua o de celular.</p>
+        <button class="btn btn-ghost" onclick="modoApresentacao()">📱 Abrir no modo celular</button>
       </div>
     </div>
   </main>
@@ -4352,7 +4387,7 @@ document.addEventListener('click', function(e){ var w=$('warnWrap'); if(w && !w.
 Object.assign(window, { irAviso:irAviso, toggleAvisos:toggleAvisos });
 Object.assign(window, { abrirConta:abrirConta, pdPintar:pdPintar, verComprasPorData:verComprasPorData, guiaIr:guiaIr, abrirGuia:abrirGuia, cmpAtualizar:cmpAtualizar, cmpSet:cmpSet, cmpOcultar:cmpOcultar, verCompraProduto:verCompraProduto, cmMov:cmMov, cmRecolhaPintar:cmRecolhaPintar, navMenu:navMenu, ngExtraPintar:ngExtraPintar, editarSolic:editarSolic, abrirBusca:abrirBusca, buscaPintar:buscaPintar, alternarValores:alternarValores, ctSel:ctSel, ctSelTodos:ctSelTodos,
   ctBulkExcel:ctBulkExcel, ctBulkContato:ctBulkContato, ctRelatorio:ctRelatorio,
-  revisarTrocas:revisarTrocas, trocaDecidir:trocaDecidir, ctBulkCarteira:ctBulkCarteira, fcDonoMarcar:fcDonoMarcar,
+  revisarTrocas:revisarTrocas, trocaDecidir:trocaDecidir, ctBulkCarteira:ctBulkCarteira, fcDonoMarcar:fcDonoMarcar, modoApresentacao:modoApresentacao,
   filAbrir:filAbrir, filTirar:filTirar,
   verProdutosPorData:verProdutosPorData, pmModo:pmModo, pmOrd:pmOrd, pmEscala:pmEscala, pmAbrirProd:pmAbrirProd, fcPagMudou:fcPagMudou, credConcluir:credConcluir, fvPagMudou:fvPagMudou,
   cliParte:cliParte, pmPintar:pmPintar, pmExcel:pmExcel, marcarPerdido:marcarPerdido, renderPerdas:renderPerdas, apExcel:apExcel });
@@ -5071,6 +5106,8 @@ function renderConfig(){
   }).join('');
   if(document.activeElement!==$('cfg-dias')) $('cfg-dias').value=CFG.diasAlerta;
 }
+/* abre o app dentro da moldura de celular (ver o trecho do espelho, no topo do arquivo) */
+function modoApresentacao(){ location.href=location.pathname+'?espelho=1'; }
 function salvarConfig(){
   var r={}, ruim=[];
   TIPO_IDS.forEach(function(t){
