@@ -1842,11 +1842,23 @@ var EQ_IDX=null, EQ_IDXN=-1, EQ_TENTOU=false;
 function eqComIdx(){
   if(!EQ.docs) return null;
   if(EQ_IDX && EQ_IDXN===EQ.docs.length) return EQ_IDX;
-  var m={}; EQ.docs.forEach(function(d){ if(d.clienteId && (d.itens||[]).length) m[d.clienteId]=1; });
-  EQ_IDX=m; EQ_IDXN=EQ.docs.length; return m;
+  /* dois índices: por cliente e por razão social. O segundo faz a REDE inteira
+     aparecer com o C quando QUALQUER loja dela tem equipamento nosso. */
+  var m={}, n={};
+  EQ.docs.forEach(function(d){
+    if(!(d.itens||[]).length) return;
+    if(d.clienteId) m[d.clienteId]=1;
+    var e=normEmp(d.cliente||''); if(e) n[e]=1;
+  });
+  EQ_IDX={ id:m, nome:n }; EQ_IDXN=EQ.docs.length; return EQ_IDX;
+}
+function temComodato(c){
+  var x=eqComIdx(); if(!x || !c) return false;
+  if(x.id[c.id]) return true;
+  return !![c.nome, c.erpNome].some(function(n){ n=normEmp(n); return n && x.nome[n]; });
 }
 function estrelaComodato(c){
-  try{ var m=eqComIdx(); return (m && c && m[c.id]) ? '<span class="ct-com" title="Tem equipamento em comodato">C</span>' : ''; }
+  try{ return temComodato(c) ? '<span class="ct-com" title="Tem equipamento em comodato (alguma loja desta rede)">C</span>' : ''; }
   catch(e){ console.warn('estrela de comodato:', e); return ''; }
 }
 /* lê a lista de equipamentos uma vez, sem poder derrubar a tela que chamou */
@@ -4420,7 +4432,7 @@ Object.assign(window, { abrirConta:abrirConta, pdPintar:pdPintar, verComprasPorD
   ctBulkExcel:ctBulkExcel, ctBulkContato:ctBulkContato, ctRelatorio:ctRelatorio,
   revisarTrocas:revisarTrocas, trocaDecidir:trocaDecidir, ctBulkCarteira:ctBulkCarteira, fcDonoMarcar:fcDonoMarcar, modoApresentacao:modoApresentacao,
   filAbrir:filAbrir, filTirar:filTirar,
-  verProdutosPorData:verProdutosPorData, pmModo:pmModo, pmOrd:pmOrd, pmEscala:pmEscala, pmAbrirProd:pmAbrirProd, fcPagMudou:fcPagMudou, credConcluir:credConcluir, fvPagMudou:fvPagMudou,
+  verProdutosPorData:verProdutosPorData, pmModo:pmModo, pmOrd:pmOrd, pmEscala:pmEscala, pmAbrirProd:pmAbrirProd, pmLoja:pmLoja, fcPagMudou:fcPagMudou, credConcluir:credConcluir, fvPagMudou:fvPagMudou,
   cliParte:cliParte, pmPintar:pmPintar, pmExcel:pmExcel, marcarPerdido:marcarPerdido, renderPerdas:renderPerdas, apExcel:apExcel });
 Object.defineProperty(window, 'CT_SEL', { get:function(){ return CT_SEL; }, set:function(v){ CT_SEL=v; } });
 Object.defineProperty(window, 'HJ_FAZER', { get:function(){ return HJ_FAZER; } });
@@ -5459,7 +5471,7 @@ function verCliente(id){
       { txt:'✉ Solicitação', cls:'btn-ghost', fn:function(){ abrirSolic(null, c.id); } },
       { txt:'⌖ Registrar contato', fn:function(){ abrirVisita(c.id); } }
     ])});
-  if(cel){ cliResumo(c); eqGarantirLista(function(){ var e=$('cl-eqn'); if(e){ var m=eqComIdx(); e.textContent=(m&&m[c.id])?'tem':'nenhum'; } }); return; }
+  if(cel){ cliResumo(c); eqGarantirLista(function(){ var e=$('cl-eqn'); if(e) e.textContent=temComodato(c)?'tem':'nenhum'; }); return; }
   credFaixa(c);
   eqFichaPreencher(c);
   cliHistorico(c);
@@ -8246,6 +8258,9 @@ function verProdutosPorData(cid){
         : getDoc(doc(db,'comercialLojaProd',k)).then(function(sn){ LP_DOCS[k]=sn.exists()?(sn.data()||{}):{}; return LP_DOCS[k]; }); }))
       .then(function(docs){
         var nomes=idx.produtos||{};
+        /* nome de cada loja, para o seletor: cidade e bairro diferenciam as lojas da rede */
+        var lojaNomes={}; lojas.forEach(function(k){ var x=(idx.lojas||{})[k]||{};
+          lojaNomes[k]=[x.ci, x.b, x.r?'rota '+x.r:''].filter(Boolean).join(' · ') || (x.n||k); });
         var LD={}, colD={}, temDia=false, LM={}, colM={};
         var ms=[], d0=new Date();
         for(var i=11;i>=0;i--){ var dd=new Date(d0.getFullYear(), d0.getMonth()-i, 1); ms.push(dd.getFullYear()+'-'+String(dd.getMonth()+1).padStart(2,'0')); }
@@ -8275,7 +8290,8 @@ function verProdutosPorData(cid){
           });
         });
         var arr=function(L){ return Object.keys(L).map(function(k){ return L[k]; }).filter(function(x){ return x.tv>0 || x.tq>0; }); };
-        PM={ cid:cid, esc:(temDia?'dia':'mes'), modo:'v', nLojas:lojas.length, ord:'tot', dir:-1,
+        PM={ cid:cid, esc:(temDia?'dia':'mes'), modo:'v', nLojas:lojas.length, ord:'tot', dir:-1, loja:'',
+             lojas:lojas, lojaNomes:lojaNomes, docs:docs,
              base:{ dia:{ linhas:arr(LD), cols:Object.keys(colD).sort().reverse() },
                     mes:{ linhas:arr(LM), cols:ms.slice().reverse(), comCompra:ms.filter(function(m){ return colM[m]; }).length } } };
         if(!PM.base.dia.linhas.length && !PM.base.mes.linhas.length){ corpo('<div class="empty">Sem compras no período que o robô guarda.</div>'); return; }
@@ -8287,13 +8303,49 @@ function verProdutosPorData(cid){
           + '<button class="btn btn-sm btn-ghost" id="pm-q" onclick="pmModo(\'q\')">Quantidade</button>'
           + '<input type="search" id="pm-busca" placeholder="Buscar produto…" oninput="pmPintar()" autocomplete="off" style="flex:1;min-width:150px">'
           + (U.baixaProd?'<button class="btn btn-sm btn-ghost" onclick="pmExcel()">⤓ Excel</button>':'')+'</div>'
-          + (lojas.length>1?'<div class="mini" style="margin-bottom:8px">Somando '+lojas.length+' lojas deste cliente.</div>':'')
+          + (lojas.length>1
+              ? '<div class="tools" style="margin:0 0 10px"><select id="pm-loja" onchange="pmLoja(this.value)" style="max-width:100%">'
+                + '<option value="">Todas as lojas ('+lojas.length+') — somadas</option>'
+                + lojas.map(function(k){ return '<option value="'+esc(k)+'">'+esc(lojaNomes[k]||k)+'</option>'; }).join('')
+                + '</select></div>'
+              : '')
           + '<div id="pm-tab"></div><div class="mini" id="pm-nota" style="margin-top:9px"></div>');
         pmEscala(PM.esc);
       });
   }).catch(function(e){ corpo('<div class="empty">'+(e&&e.code==='permission-denied'?'Sem permissão para ler a base de compras por loja.':'Não foi possível ler as compras ('+esc(e&&e.message||e)+').')+'</div>'); });
 }
 function pmAtual(){ return PM.base[PM.esc] || { linhas:[], cols:[] }; }
+/* refaz as contas com uma loja só (ou com todas), sem ler nada de novo */
+function pmLoja(k){
+  PM.loja=k||'';
+  var docs=(PM.docs||[]).filter(function(d){ return !PM.loja || d.chave===PM.loja; });
+  var nomes=(LP_IDX&&LP_IDX.produtos)||{};
+  var LD={}, colD={}, LM={}, colM={}, ms=[], d0=new Date();
+  for(var i=11;i>=0;i--){ var dd=new Date(d0.getFullYear(), d0.getMonth()-i, 1); ms.push(dd.getFullYear()+'-'+String(dd.getMonth()+1).padStart(2,'0')); }
+  var somar=function(L, col, nm, ch, v, q){
+    col[ch]=1; var x=L[nm]||(L[nm]={ nome:nm, m:{}, tv:0, tq:0 });
+    var o=x.m[ch]||(x.m[ch]={ v:0, q:0 }); o.v+=v||0; o.q+=q||0; x.tv+=v||0; x.tq+=q||0;
+  };
+  docs.forEach(function(d){
+    var pn=d.pn||{};
+    Object.keys(d.compras||{}).forEach(function(cod){
+      var nm=nomes[cod]||pn[cod]||cod;
+      String(d.compras[cod]||'').split(';').forEach(function(t){
+        if(!t) return; var p=t.split('|'); if(!p[0]) return;
+        somar(LD, colD, nm, p[0], +p[2]||0, +p[1]||0);
+      });
+    });
+    Object.keys(d.meses||{}).forEach(function(ym){
+      if(ms.indexOf(ym)<0) return;
+      var ps=d.meses[ym]||{};
+      Object.keys(ps).forEach(function(cod){ var nm=nomes[cod]||pn[cod]||cod, a=ps[cod]||[0,0]; somar(LM, colM, nm, ym, a[0]||0, a[1]||0); });
+    });
+  });
+  var arr=function(L){ return Object.keys(L).map(function(x){ return L[x]; }).filter(function(x){ return x.tv>0||x.tq>0; }); };
+  PM.base={ dia:{ linhas:arr(LD), cols:Object.keys(colD).sort().reverse() },
+            mes:{ linhas:arr(LM), cols:ms.slice().reverse(), comCompra:ms.filter(function(m){ return colM[m]; }).length } };
+  pmEscala(PM.esc);
+}
 function pmEscala(e){
   PM.esc=e; PM.ord='tot'; PM.dir=-1;
   var a=$('pm-e-dia'), b=$('pm-e-mes');
