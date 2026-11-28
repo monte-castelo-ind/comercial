@@ -1227,6 +1227,10 @@ main{min-width:0;overflow-x:clip}
           <select id="c-reg" onchange="renderCarteira()" title="Região (relatório do ERP)" class="gestor-only" style="display:none"></select>
           <select id="c-per" onchange="setPerFat(this.value)" title="Período do faturamento"></select>
           <input type="month" id="c-mes" style="display:none;width:auto" onchange="carregarMesExtra(this.value)">
+          <select id="c-agr" onchange="renderCarteira()" title="Lojas da mesma razão social">
+            <option value="loja">Ver: loja por loja</option>
+            <option value="rede">Ver: por rede</option>
+          </select>
           <select id="c-ord" onchange="renderCarteira()">
             <option value="nome">Ordem: nome</option>
             <option value="fatd">Ordem: maior faturamento</option>
@@ -4741,6 +4745,26 @@ function renderCarteira(){
       +(!U.gestor && fatVend && fatVend.atualizadoEm ? ' · valores de '+esc(fmtQuando(fatVend.atualizadoEm)) : '')+'</div></div>'
     +'<div class="card kpi fixo"><div class="klabel">Clientes</div><div class="kval">'+l.length.toLocaleString('pt-BR')+'</div>'
       +'<div class="khint">'+esc(l.length!==clientes.length?'de '+clientes.length+' · '+deQuem:deQuem)+'</div></div>';
+  /* por rede: as lojas com a mesma razão social viram uma linha só, somando o
+     período. Clicando, abre a ficha com tudo somado (lá dá para escolher a loja). */
+  var agr=(($('c-agr')||{}).value||'loja');
+  var redes=null;
+  if(agr==='rede'){
+    var gr={};
+    l.forEach(function(c){ var k=normEmp(c.nome)||c.id; (gr[k]=gr[k]||[]).push(c); });
+    redes=Object.keys(gr).map(function(k){
+      var g=gr[k].slice().sort(function(a,b){ return (val[b.id]||0)-(val[a.id]||0); });
+      var soma=0, temV=false; g.forEach(function(c){ if(val[c.id]!=null){ soma+=val[c.id]; temV=true; } });
+      var u=''; g.forEach(function(c){ var x=ultimaCompra(c); if(x>u) u=x; });
+      var vends={}; g.forEach(function(c){ if(c.donoNome) vends[c.donoNome]=1; });
+      var vs=Object.keys(vends);
+      return { k:k, g:g, pri:g[0], n:g.length, val:temV?soma:null, ult:u,
+               vend:vs.length===1?vs[0]:(vs.length?vs.length+' vendedores':'sem vendedor') };
+    }).sort(function(a,b){
+      if(ord!=='nome' && pf){ var x=a.val||0, y=b.val||0; if(x!==y) return ord==='fatd' ? y-x : x-y; }
+      return String(a.pri.nome||'').localeCompare(String(b.pri.nome||''),'pt-BR'); });
+    $('psub').textContent=redes.length+' rede'+(redes.length===1?'':'s')+' · '+l.length+' loja'+(l.length===1?'':'s')+' · '+deQuem;
+  }
   _ctModo=ctCelular()?'cel':'pc';
   var vazio='<div class="empty">'+(clientes.length?'Nenhum cliente neste filtro.':'Sua carteira está vazia. Ela vem do ERP (clientes em que você é o representante). Cliente novo entra por <b>Registrar contato</b>.')+'</div>';
   var LIM=(_ctModo==='cel')?ctLimCel:ctLim;
@@ -4749,9 +4773,18 @@ function renderCarteira(){
   if(!l.length){ $('c-lista').innerHTML=vazio; return; }
   filPills('c', [
     { id:'c-vend', vazio:'' }, { id:'c-rota', vazio:'' }, { id:'c-cid', vazio:'' },
-    { id:'c-reg', vazio:'' }, { id:'c-ord', vazio:'nome' }
+    { id:'c-reg', vazio:'' }, { id:'c-ord', vazio:'nome' }, { id:'c-agr', vazio:'loja' }
   ], renderCarteira);
   eqGarantirLista(function(){ if(pagina==='carteira') renderCarteira(); });
+  if(redes){
+    var maisR=redes.length>LIM?'<div style="text-align:center;margin:12px 0 20px"><button class="btn btn-ghost" onclick="'+(_ctModo==='cel'?'ctLimCel+=40':'ctLim+=300')+';renderCarteira()">Mostrar mais ('+(redes.length-LIM)+' redes)</button></div>':'';
+    $('c-lista').innerHTML=(_ctModo==='cel'
+      ? redes.slice(0,LIM).map(cartaoRede).join('')
+      : '<div class="tscroll ct-wrap"><table class="tb ct"><thead><tr><th>Cliente</th><th>Lojas</th>'
+        +(U.ver?'<th>Vendedor</th>':'')+'<th>Última compra</th><th class="r">Valor<div class="mini">'+esc(pf?pf.curto:'')+'</div></th></tr></thead><tbody>'
+        + redes.slice(0,LIM).map(linhaRede).join('')+'</tbody></table></div>')+maisR;
+    return;
+  }
   if(_ctModo==='cel'){ $('c-lista').innerHTML=l.slice(0,LIM).map(cartaoCliente).join('')+mais; return; }
   var colVend=!!U.ver;
   window._ctRel={ l:l, val:val, pf:pf, deQuem:deQuem, vend:vend, tot:tot, compraram:compraram };
@@ -4926,6 +4959,28 @@ function ctRelatorio(){
   var fim=function(){ document.body.classList.remove('imp-eq'); window.removeEventListener('afterprint', fim); };
   window.addEventListener('afterprint', fim);
   setTimeout(function(){ window.print(); }, 60);
+}
+/* uma linha por rede (razão social), somando as lojas */
+function linhaRede(r){
+  var c=r.pri, d=r.ult?difDias(r.ult, hoje()):null;
+  return '<tr onclick="verCliente(\''+c.id+'\')">'
+    +'<td><div class="ct-nome">'+esc(c.nome||'(sem nome)')+estrelaComodato(c)+'</div>'
+    +'<div class="ct-sub">'+esc(r.g.map(function(x){ return cidadeBonita(cidadeDe(x)||''); })
+        .filter(function(v,i,a){ return v && a.indexOf(v)===i; }).slice(0,3).join(' · '))+'</div></td>'
+    +'<td><span class="tag">'+r.n+' loja'+(r.n===1?'':'s')+'</span></td>'
+    +(U.ver?'<td class="ct-vend">'+esc(r.vend)+'</td>':'')
+    +'<td>'+(r.ult?fmtDiaCurto(r.ult)+' <span class="ct-dias">· '+d+' dia'+(d===1?'':'s')+'</span>':'<span class="ct-mut">—</span>')+'</td>'
+    +((r.val==null)?'<td class="ct-val zero">—</td>':'<td class="ct-val'+(r.val?'':' zero')+'">'+(r.val?fmtRS0(r.val):'R$ 0')+'</td>')
+    +'</tr>';
+}
+function cartaoRede(r){
+  var c=r.pri;
+  return '<div class="it" onclick="verCliente(\''+c.id+'\')"><div class="it-top" style="align-items:flex-start">'
+    +'<span class="it-ini c'+cliCor(c.nome)+'">'+esc(cliIniciais(c.nome))+'</span>'
+    +'<div class="it-tit">'+esc(c.nome||'(sem nome)')+estrelaComodato(c)+'</div>'
+    +(r.val!=null?'<b>'+fmtRS0(r.val)+'</b>':'')+'</div>'
+    +'<div class="it-meta">'+r.n+' loja'+(r.n===1?'':'s')+' · '+esc(r.vend)
+    +(r.ult?' · última compra '+fmtDiaCurto(r.ult):'')+'</div></div>';
 }
 function linhaCliente(c, vf, colVend){
   var u=ultimaCompra(c), d=diasSemComprar(c), qd=queda(c), tags=[], borda='';
