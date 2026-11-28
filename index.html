@@ -528,7 +528,10 @@ details.mais[open]{padding-bottom:4px}
   .acoes-cel button.prim{grid-column:1/-1;background:var(--primary);border-color:var(--primary);color:#fff;flex-direction:row;justify-content:center;
      font-size:16px;padding:16px;box-shadow:0 6px 18px var(--prim-sombra)}
   .mask{align-items:flex-end;padding:0}
-  .modal,.modal.wide{max-width:none;width:100%;max-height:94vh;border-radius:20px 20px 0 0;border-bottom:none}
+  /* no celular a janela sempre sobe até perto do topo, mesmo com pouco conteúdo:
+   assim toda tela abre na mesma altura, logo abaixo do cabeçalho do app */
+  .modal,.modal.wide,.modal.xwide{max-width:none;width:100%;height:92vh;max-height:92vh;border-radius:20px 20px 0 0;border-bottom:none}
+  .modal .mbody{flex:1 1 auto;overflow:auto}
   .mbody{padding:14px 16px}
   .mfoot{padding:12px 14px calc(12px + env(safe-area-inset-bottom,0px));gap:8px}
   .mfoot .btn{flex:1 1 calc(50% - 4px);min-height:46px;justify-content:center;font-size:14.5px;margin:0!important}
@@ -658,9 +661,23 @@ details.mais[open]{padding-bottom:4px}
 #cli-eq .bl{margin-bottom:12px}
 /* cliente preso no topo enquanto a pessoa rola o formulário */
 .modal .mbody .cli-fixo{position:sticky;top:-2px;z-index:4;background:var(--card);padding-top:8px;margin-bottom:12px}
+/* seta de voltar: só no celular, onde a janela ocupa a tela toda */
+.m-volta{display:none;width:36px;height:36px;border-radius:50%;background:var(--card-2);border:1px solid var(--border);
+  color:var(--text);font-size:19px;line-height:1;align-items:center;justify-content:center;flex:0 0 auto;cursor:pointer}
+@media(max-width:900px){
+  .m-volta{display:flex}
+  .modal .mhead .x{display:none}
+}
 /* a escolha que mexe no caminho do pedido fica em destaque */
 .bl-aviso{border:1px solid var(--amber);background:rgba(245,176,19,.08);border-radius:12px;padding:11px 13px;margin-bottom:12px}
 .pm-tb .pm-ord{cursor:pointer;user-select:none}
+/* um produto por linha (celular) */
+.pm-lin{border-bottom:1px solid var(--border);padding:11px 2px}
+.pm-lin b{display:block;font-size:13px;line-height:1.3;margin-bottom:7px}
+.pm-vals{display:flex;gap:15px;overflow-x:auto;padding-bottom:2px}
+.pm-val{flex:0 0 auto;text-align:right}
+.pm-val i{display:block;font-style:normal;font:600 9.5px 'Archivo',sans-serif;letter-spacing:.4px;text-transform:uppercase;color:var(--muted)}
+.pm-val span{font:700 13px 'Archivo',sans-serif}
 .pm-tb .pm-ord:hover{color:var(--text)}
 .pm-seta{color:var(--primary);margin-left:4px;font-size:10px}
 .pm-tb .pm-fix{position:sticky;left:0;background:var(--card);max-width:260px;overflow:hidden;text-overflow:ellipsis}
@@ -1771,6 +1788,22 @@ function eqFichaPreencher(c){
       +'color:var(--primary);border:1px solid var(--primary);font:700 10.5px Archivo,sans-serif;letter-spacing:.3px;text-transform:uppercase;vertical-align:middle">Possui comodato</span>' : '';
     if(!lista.length){ el.innerHTML=''; return; }
     var itens=[], val=0, q=0, dono=new Map(); lista.forEach(function(d){ (d.itens||[]).forEach(function(it){ itens.push(it); dono.set(it, d); val+=it.v||0; q+=it.q||1; }); });
+    if(ehCel()){
+      /* celular: lista enxuta — tipo, patrimônio, modelo e desde quando está no cliente */
+      var por={};
+      itens.forEach(function(it){ var t=it.t||'EQUIPAMENTO'; (por[t]=por[t]||[]).push(it); });
+      el.innerHTML='<div class="cl-card" style="margin-bottom:12px"><div class="cl-fat" style="font-size:22px">'+q+' '+(q===1?'item':'itens')+'</div>'
+        +'<div class="mini">'+fmtRS0(val)+' em comodato'+(EQ.meta&&EQ.meta.importadoEm?' · planilha de '+fmtQuando(EQ.meta.importadoEm):'')+'</div></div>'
+        + Object.keys(por).sort().map(function(t){
+            return '<div class="cl-tit" style="margin:14px 0 8px">'+esc(t)+' <span class="mini">('+por[t].length+')</span></div>'
+              +'<div class="cl-lista">'+por[t].map(function(it){
+                return '<div class="cl-lin"><span class="cl-lab">'+esc(it.p||'sem patrimônio')
+                  +'<div class="mini">'+esc([it.ma, it.mo].filter(Boolean).join(' · ')||'—')+'</div></span>'
+                  +'<span class="cl-val">'+(it.d?'desde '+fmtDiaCurto(it.d):'')
+                  +(it.v?'<div class="mini" style="text-align:right">'+fmtRS0(it.v)+'</div>':'')+'</span></div>'; }).join('')+'</div>'; }).join('')
+        + lista.map(eqRecolhidosTxt).join('');
+      return;
+    }
     el.innerHTML='<div class="bl"><div class="det-sec">Equipamentos em comodato <span class="mini" style="text-transform:none;letter-spacing:0">'
       + q+' '+(q===1?'item':'itens')+' · '+fmtRS0(val)+(EQ.meta&&EQ.meta.importadoEm?' · planilha de '+fmtQuando(EQ.meta.importadoEm):'')+'</span></div>'
       + eqItensHtml(itens, function(it){ return dono.get(it); })
@@ -3852,9 +3885,16 @@ var MB=[];
 function abrirModal(o){
   MB=[]; cmAbertoId=null;   /* outra janela por cima: a folha não se redesenha mais */
   var bts=(o.botoes||[]).map(function(b){ MB.push(b.fn); return '<button class="btn '+(b.cls||'')+'" onclick="mbClick('+(MB.length-1)+',this)">'+b.txt+'</button>'; }).join('');
+  /* no celular o fechar vira uma seta de voltar, à esquerda; no computador segue o × à direita */
+  MB.push(o.voltar || fecharModal);
+  var iVolta=MB.length-1;
+  var cab = o.semCab ? '' :
+    ('<div class="mhead">'
+    +'<button class="m-volta" onclick="mbClick('+iVolta+',this)" aria-label="Voltar">‹</button>'
+    +'<div style="min-width:0"><div class="mtitle">'+o.titulo+'</div>'+(o.sub?'<div class="msub">'+o.sub+'</div>':'')+'</div>'
+    +'<button class="x" onclick="mbClick('+iVolta+',this)" aria-label="Fechar">×</button></div>');
   $('modal-host').innerHTML='<div class="mask" onclick="if(event.target===this)fecharModal()"><div class="modal'+(o.wide?' wide':'')+(o.xwide?' xwide':'')+'">'
-    +'<div class="mhead"><div style="min-width:0"><div class="mtitle">'+o.titulo+'</div>'+(o.sub?'<div class="msub">'+o.sub+'</div>':'')+'</div>'
-    +'<button class="x" onclick="fecharModal()" aria-label="Fechar">×</button></div>'
+    + cab
     +'<div class="mbody">'+o.corpo+'</div>'
     +(bts?'<div class="mfoot">'+bts+'</div>':'')+'</div></div>';
 }
@@ -5152,7 +5192,8 @@ function fichaCel(c){
   var desde=[];
   if(c.criadoEm) desde.push('na carteira desde '+nomeMes(String(c.criadoEm).slice(0,7)));
   var cr=credEstado(c);
-  var h='<div class="cl-id"><div class="cl-av">'+esc(cliIni(c.nome))+'</div>'
+  var h='<div class="cl-id"><button class="m-volta" onclick="fecharModal()" aria-label="Voltar" style="margin-top:7px">‹</button>'
+    +'<div class="cl-av">'+esc(cliIni(c.nome))+'</div>'
     +'<div style="flex:1;min-width:0"><div class="cl-nome">'+esc(c.nome||'—')+'</div>'
     +'<div class="cl-desde">'+esc([c.cidade, c.rota?'rota '+c.rota:''].filter(Boolean).join(' · ')||'—')
     +(estrelaComodato(c)?' · <b style="color:var(--red)">C</b> comodato':'')+'</div>'
@@ -5162,8 +5203,9 @@ function fichaCel(c){
   h+='<div class="cl-card"><div class="det-sec" style="margin:0 0 2px;border:none;padding:0">Faturamento de '+esc(nomeMes(mA))+'</div>'
     +'<div class="cl-fat">'+(vA?fmtRS0(vA):'—')+'</div>'
     +'<div class="mini">'+(dif!=null?(dif>=0?'▲ ':'▼ ')+Math.abs(dif)+'% sobre '+nomeMes(m1)+' · ':'')
-    +(u?'última compra '+quandoRelativo(u):'sem compra registrada')+'</div>'
-    + cliBarras(f, ms)+'</div>';
+    +(u?'última compra '+quandoRelativo(u):'sem compra registrada')
+    +' · <span id="cl-graf-lab">'+ms.length+' meses</span></div>'
+    +'<div id="cl-graf">'+cliBarras(f, ms)+'</div></div>';
   if(cr) h+='<div class="alert" style="border-color:'+cr.cor+'"><b style="color:'+cr.cor+'">'+esc(cr.txt)+'</b> <span class="mini">'+esc(cr.det)+'</span></div>';
   var qd=queda(c);
   if(qd) h+='<div class="alert a-err">↓ Comprou '+qd.pct+'% menos em '+nomeMes(qd.mes)+' do que no mês anterior.</div>';
@@ -5230,7 +5272,8 @@ function cliParte(cid, qual){
   } else if(qual==='media'){
     corpo='<div id="cl-media-corpo"><div class="empty">Lendo os pedidos…</div></div>';
   }
-  abrirModal({ titulo:T[qual]||'', sub:esc(c.nome||''), wide:true, corpo:corpo, botoes:botoes });
+  abrirModal({ titulo:T[qual]||'', sub:esc(c.nome||''), wide:true, corpo:corpo, botoes:botoes,
+    voltar:function(){ verCliente(cid); } });
   if(qual==='eq') eqFichaPreencher(c);
   if(qual==='hist') cliHistorico(c);
   if(qual==='media') cliResumo(c, true);
@@ -5306,7 +5349,7 @@ function verCliente(id){
 
   var cel=ehCel();
   if(cel) corpo=fichaCel(c);
-  abrirModal({ titulo:esc(c.nome), sub:esc([c.cidade, c.situacao==='prospect'?'prospect':''].filter(Boolean).join(' · '))+'<span id="cli-tarja"></span>', wide:true, corpo:(cel?'':'<div id="cli-cred"></div>')+corpo,
+  abrirModal({ titulo:esc(c.nome), sub:esc([c.cidade, c.situacao==='prospect'?'prospect':''].filter(Boolean).join(' · '))+'<span id="cli-tarja"></span>', wide:true, semCab:cel, corpo:(cel?'':'<div id="cli-cred"></div>')+corpo,
     botoes:[].concat(podeEditar(c)?[{ txt:'✎ Editar', cls:'btn-ghost', fn:function(){ abrirCliente(c.id); } },
         { txt:(c.perdido===true?'↺ Reativar':'⊗ Perdido'), cls:'btn-ghost', fn:function(){ marcarPerdido(c.id); } }]:[], [
       { txt:'✉ Solicitação', cls:'btn-ghost', fn:function(){ abrirSolic(null, c.id); } },
@@ -5353,6 +5396,18 @@ function cliResumo(c, detalhe){
     var ds=Object.keys(dias).sort(), n=ds.length;
     var tot=ds.reduce(function(a,k){ return a+dias[k]; },0);
     var med=n?tot/n:0, ult=n?ds[ds.length-1]:'';
+    /* o gráfico do topo passa a mostrar os 12 meses que o robô guarda por loja,
+       e não só os meses que o app carrega para a carteira */
+    var mm={};
+    docs.forEach(function(d){ Object.keys(d.meses||{}).forEach(function(ym){
+      var ps=d.meses[ym]||{}; Object.keys(ps).forEach(function(cod){ mm[ym]=(mm[ym]||0)+((ps[cod]||[0])[0]||0); }); }); });
+    var box=$('cl-graf');
+    if(box && Object.keys(mm).length){
+      var ms12=[], d0=new Date();
+      for(var i=11;i>=0;i--){ var dd=new Date(d0.getFullYear(), d0.getMonth()-i, 1); ms12.push(dd.getFullYear()+'-'+String(dd.getMonth()+1).padStart(2,'0')); }
+      box.innerHTML=cliBarras(mm, ms12);
+      var lg=$('cl-graf-lab'); if(lg) lg.textContent='últimos 12 meses';
+    }
     var por=function(id,txt){ var e=$(id); if(e){ e.textContent=txt; e.className='cl-val'; } };
     por('cl-media', med?fmtRS0(med):'—');
     por('cl-ped', n?String(n):'—');
@@ -8020,7 +8075,7 @@ function pdPintar(){
 function verComprasPorData(cid){
   var c=clientePorId(cid); if(!c) return;
   var voltar={ txt:'← Voltar', cls:'btn-ghost', fn:function(){ verCliente(cid); } };
-  abrirModal({ titulo:'Pedidos por lista', sub:esc(c.nome||'')+' · últimos 90 dias', wide:true, corpo:'<div class="empty">Lendo as compras…</div>', botoes:[voltar] });
+  abrirModal({ titulo:'Pedidos por lista', sub:esc(c.nome||'')+' · últimos 90 dias', wide:true, corpo:'<div class="empty">Lendo as compras…</div>', botoes:[voltar], voltar:function(){ verCliente(cid); } });
   var corpo=function(h){ var b=document.querySelector('.modal .mbody'); if(b) b.innerHTML=h; };
   lpIdx().then(function(idx){
     var lojas=lpLojasDoCliente(c, idx);
@@ -8059,7 +8114,7 @@ function verProdutosPorData(cid){
   var c=clientePorId(cid); if(!c) return;
   var voltar={ txt:'← Voltar', cls:'btn-ghost', fn:function(){ verCliente(cid); } };
   abrirModal({ titulo:'Produtos por data', sub:esc(c.nome||'')+' · por dia ou por mês', wide:true, xwide:true,
-    corpo:'<div class="empty">Lendo as compras…</div>', botoes:[voltar] });
+    corpo:'<div class="empty">Lendo as compras…</div>', botoes:[voltar], voltar:function(){ verCliente(cid); } });
   var corpo=function(h){ var b=document.querySelector('.modal .mbody'); if(b) b.innerHTML=h; };
   lpIdx().then(function(idx){
     var lojas=lpLojasDoCliente(c, idx);
@@ -8166,6 +8221,19 @@ function pmPintar(){
   if(!l.length){ $('pm-tab').innerHTML='<div class="empty">Nenhum produto com esse nome.</div>'; return; }
   var tot={}, totG=0;
   l.forEach(function(x){ A.cols.forEach(function(m){ var v=pmVal(x.m[m]); tot[m]=(tot[m]||0)+v; totG+=v; }); });
+  if(ehCel()){
+    /* celular: a tabela não cabe — um produto por linha, com os valores numa faixa que desliza */
+    $('pm-tab').innerHTML=l.map(function(x){
+      return '<div class="pm-lin"><b>'+esc(x.nome)+'</b><div class="pm-vals">'
+        +'<div class="pm-val"><i>Total</i><span style="color:var(--primary)">'+pmTxt(PM.modo==='v'?x.tv:x.tq)+'</span></div>'
+        + A.cols.map(function(m){ return '<div class="pm-val"><i>'+esc(pmColTit(m))+'</i><span>'+pmTxt(pmVal(x.m[m]))+'</span></div>'; }).join('')
+        +'</div></div>'; }).join('')
+      +'<div class="pm-lin" style="border-bottom:none"><b>Total ('+l.length+')</b><div class="pm-vals">'
+      +'<div class="pm-val"><i>Total</i><span style="color:var(--primary)">'+pmTxt(totG)+'</span></div>'
+      + A.cols.map(function(m){ return '<div class="pm-val"><i>'+esc(pmColTit(m))+'</i><span>'+pmTxt(tot[m])+'</span></div>'; }).join('')
+      +'</div></div>';
+    return;
+  }
   var h='<div class="tscroll" style="max-height:66vh"><table class="tb pm-tb"><thead><tr>'
     + '<th class="pm-fix pm-ord" onclick="pmOrd(\'nome\')" title="Ordenar por nome">Produto'+pmSeta('nome')+'</th>'
     + '<th class="r pm-ord" onclick="pmOrd(\'tot\')" title="Ordenar pelo total">Total'+pmSeta('tot')+'</th>'
