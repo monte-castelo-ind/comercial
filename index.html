@@ -2892,7 +2892,7 @@ function ngStHtml(av){
        : '<span class="ng-st negado">não concedido</span>';
 }
 function ngPodeMexer(n){ return U.gestor || n.donoUid===U.uid; }
-function ngSeg(v){ NG.seg=v; document.querySelectorAll('#ng-seg button').forEach(function(b){ b.classList.toggle('on', b.getAttribute('data-s')===v); }); renderNegoc(); }
+function ngSeg(v){ NG.seg=v; renderNegoc(); }   /* quem acende a aba é o ngSegPintar, dentro do renderNegoc */
 function ngMesAtual(x){ return String(x||'').slice(0,7)===hoje().slice(0,7); }
 function ngCardHtml(n){
   var h=hoje(), venc=ngAndando(n) && n.prazo && n.prazo<h;
@@ -2910,7 +2910,12 @@ function ngCardHtml(n){
     + '<br>'+(U.ver?esc(n.donoNome||'sem vendedor')+' · ':'')+'aberta há '+difDias(String(n.criadoEm||hoje()).slice(0,10), h)+' dia(s)'
     + '</div></div>';
 }
+/* acende a aba certa na barra de Negociações (a lista já segue NG.seg) */
+function ngSegPintar(){
+  document.querySelectorAll('#ng-seg button').forEach(function(b){ b.classList.toggle('on', b.getAttribute('data-s')===NG.seg); });
+}
 function renderNegoc(){
+  ngSegPintar();
   var lista=$('ng-lista'); if(!lista) return;
   document.querySelectorAll('.ngtodas-vis').forEach(function(b){ if(U.gestor||U.ngTodas) b.style.display=''; });
   if(negocsErro){ lista.innerHTML='<div class="alert a-err">⚠ '+esc(negocsErro)+'</div>'; return; }
