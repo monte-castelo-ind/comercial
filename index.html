@@ -624,6 +624,11 @@ details.mais[open]{padding-bottom:4px}
 .rel-abc.c{background:var(--card-2);color:var(--muted)}
 .rel-neg{color:var(--red);font-weight:600}
 .ct-com{color:var(--red);font:800 12px 'Archivo',sans-serif;margin-left:6px;letter-spacing:.2px;vertical-align:baseline}
+/* no celular o nome é cortado com "…" e o C sumia junto: ele vem antes, num quadradinho */
+@media(max-width:900px){
+  .it-tit .ct-com{margin:0 6px 0 0;display:inline-flex;align-items:center;justify-content:center;
+    width:17px;height:17px;border-radius:5px;background:rgba(230,57,70,.18);font-size:11px;vertical-align:middle}
+}
 /* ===== filtros no celular (nov/2026): os seletores saem da tela e ficam atrás de
    um botão; o que está ligado vira etiqueta com ✕. No computador nada muda. ===== */
 .fbtn{display:none}
@@ -4523,7 +4528,7 @@ function cartaoCliente(c){
   var vf=(c.situacao==='prospect')?null:valorPeriodo(c), pf=perAtual();
   var fatHtml=(vf==null||!pf)?'':'<div class="it-fat'+(vf?'':' zero')+'">'+(vf?fmtRS0(vf):'R$ 0')+'<small>'+esc(pf.curto)+'</small></div>';
   return '<div class="it'+borda+(c.situacao==='inativo'?' b-muted':'')+'" onclick="verCliente(\''+c.id+'\')">'
-    +'<div class="it-top" style="align-items:flex-start"><span class="it-ini c'+cliCor(c.nome)+'">'+esc(cliIniciais(c.nome))+'</span><div class="it-tit">'+esc(c.nome||'(sem nome)')+estrelaComodato(c)+'</div>'+fatHtml+'</div>'
+    +'<div class="it-top" style="align-items:flex-start"><span class="it-ini c'+cliCor(c.nome)+'">'+esc(cliIniciais(c.nome))+'</span><div class="it-tit">'+estrelaComodato(c)+esc(c.nome||'(sem nome)')+'</div>'+fatHtml+'</div>'
     +(meta?'<div class="it-meta">'+esc(meta)+'</div>':'')
     +'<div class="it-tags">'+tags.join('')+'</div></div>';
 }
@@ -5969,7 +5974,8 @@ function abrirVisita(clienteId){
     +Object.keys(CONTATO).map(function(k,i){ return '<button type="button" class="chip'+(i===0?' on':'')+'" data-v="'+k+'" onclick="fvTipo(this)">'+CONTATO[k]+'</button>'; }).join('')+'</div></div>'
     +'<div class="fld"><label>O que foi conversado *</label><textarea id="fv-resumo" placeholder="Preço do concorrente, produtos que pediu, reclamações…"></textarea></div>'
     +'<div id="fv-presencial"><div class="fld"><label>Fotos (até 3)</label><div class="fotos" id="fv-fotos"></div>'
-    +'<input type="file" id="fv-file" accept="image/*" capture="environment" style="display:none" onchange="fvFoto(this)"></div>'
+    +'<input type="file" id="fv-file" accept="image/*" multiple style="display:none" onchange="fvFoto(this)">'
+    +'<input type="file" id="fv-cam" accept="image/*" capture="environment" style="display:none" onchange="fvFoto(this)"></div>'
     +'<div class="fld"><div class="geo"><span id="fv-geo">—</span><button type="button" class="btn btn-sm btn-ghost" onclick="fvGeo()">📍 De novo</button></div></div></div>'
     +'<div class="fld"><label>Próximo contato</label>'+proxCampo('fv-prox', (c&&c.proxContato&&c.proxContato>hoje())?c.proxContato:somaDias(hoje(),15))+'</div>'
     +maisDetalhes('Mais detalhes (data, resultado, lembrete)',
@@ -6042,7 +6048,8 @@ function fvGeo(){
 function fvPintarFotos(){
   var box=$('fv-fotos'); if(!box) return;
   box.innerHTML=fv.fotos.map(function(f,i){ return '<div class="foto-prev"><img src="'+f+'" onclick="zoom(this.src)"><button type="button" onclick="fvTirarFoto('+i+')">×</button></div>'; }).join('')
-    +(fv.fotos.length<3?'<div class="foto-add" onclick="$(\'fv-file\').click()">📷<small>Tirar foto</small></div>':'');
+    +(fv.fotos.length<3?'<div class="foto-add" onclick="$(\'fv-cam\').click()">📷<small>Tirar foto</small></div>'
+      +'<div class="foto-add" onclick="$(\'fv-file\').click()">🖼<small>Da galeria</small></div>':'');
 }
 window.$=$;
 function fvTirarFoto(i){ fv.fotos.splice(i,1); fvPintarFotos(); }
@@ -6062,9 +6069,13 @@ function reduzir(file){
     img.src=url;
   });
 }
+/* aceita uma ou várias fotos, da câmera ou da galeria do aparelho */
 function fvFoto(inp){
-  var f=inp.files&&inp.files[0]; inp.value=''; if(!f) return;
-  reduzir(f).then(function(d){ fv.fotos.push(d); fvPintarFotos(); }).catch(function(){ toast('Não foi possível ler a foto.', true); });
+  var fs=Array.prototype.slice.call(inp.files||[]); inp.value=''; if(!fs.length) return;
+  fs.forEach(function(f){
+    reduzir(f).then(function(d){ fv.fotos.push(d); fvPintarFotos(); })
+      .catch(function(){ toast('Não foi possível ler a foto.', true); });
+  });
 }
 /* ---- ficha de cadastro do cliente novo ---- */
 var LINHAS_PADRAO=['Pães Tradicionais','Pães Especiais e Variedades','Pães Integrais','Pães e Massas Doces','Pães de Queijo',
