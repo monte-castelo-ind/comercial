@@ -8610,14 +8610,16 @@ function pzLoja(k){ PZ.loja=k; renderPezzi(); }
 function renderPezzi(){
   var box=$('pz-corpo'); if(!box) return;
   document.querySelectorAll('#pz-abas .chip').forEach(function(b){ b.classList.toggle('on', b.getAttribute('data-a')===PZ.aba); });
-  if(!PZ.carregou){
+  /* o erro vem ANTES do "lendo": senão, falha de leitura volta para cá, pede
+     para ler de novo e a tela fica presa em "Lendo as lojas da rede…" */
+  if(!PZ.carregou && !PZ.erro){
     box.innerHTML='<div class="empty">Lendo as lojas da rede…</div>';
     pzCarregar().then(function(){ if(pagina==='pezzi') renderPezzi(); });
     return;
   }
   if(PZ.erro){ box.innerHTML='<div class="alert a-err">Não foi possível ler os dados da rede: '+esc(PZ.erro)
       +'<div class="mini" style="margin-top:6px">Se for permissão, falta publicar as regras do Firestore para as coleções comPezzi e comPezziCont.</div></div>'
-      +'<button class="btn btn-ghost" onclick="PZ.carregou=false;renderPezzi()">↻ Tentar de novo</button>'; return; }
+      +'<button class="btn btn-ghost" onclick="PZ.erro=\'\';PZ.carregou=false;renderPezzi()">↻ Tentar de novo</button>'; return; }
   if(!PZ.lojas.length){
     if(!(U.ver||U.ngTodas) && !((PZ.cfg||{}).lojasKs||[]).length){
       box.innerHTML='<div class="empty">A diretoria ainda não ligou as lojas desta rede. Assim que abrir esta aba uma vez, elas aparecem aqui.</div>';
