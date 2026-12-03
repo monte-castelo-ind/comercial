@@ -8548,7 +8548,7 @@ function lpLojasDoCliente(c, idx){
                         últimos PZ_GIRO_DIAS dias daquela loja). É o que mostra
                         quantos dias faltam para faltar.
    ===================================================================== */
-var PZ={ aba:'resumo', loja:'', sel:null, prod:'', lojas:[], cfg:null, cont:{}, listas:{}, pesos:{}, pesosCad:0, pesosMan:{}, carregou:false, lendo:false, erro:'' };
+var PZ={ aba:'resumo', loja:'', sel:null, prod:'', lojas:[], cfg:null, passo:'', erroOnde:'', cont:{}, listas:{}, pesos:{}, pesosCad:0, pesosMan:{}, carregou:false, lendo:false, erro:'' };
 var PZ_GIRO_DIAS=28;                 /* janela para calcular o giro por dia */
 
 function pzCfgPadrao(){ return { alvo:'ELAIZE SILVA PEZZI', dias:7 }; }
@@ -8607,7 +8607,7 @@ function pzPctKg(cod){                         /* "1 pct = 3,2 kg", para o nome 
 function pzCarregar(forcar){
   if(PZ.lendo) return PZ.lendo;
   if(PZ.carregou && !forcar) return Promise.resolve();
-  PZ.erro='';
+  PZ.erro=''; PZ.passo='comPezzi';
   PZ.lendo=getDocs(collection(db,'comPezzi')).then(function(s){
     PZ.cfg=pzCfgPadrao(); PZ.listas={}; PZ.pesos={}; PZ.pesosMan={}; PZ.pesosCad=0;
     s.docs.forEach(function(d){
@@ -8619,10 +8619,10 @@ function pzCarregar(forcar){
     /* Quem vê tudo acha as lojas pelo nome, no índice do robô. O vendedor não
        enxerga o índice inteiro (só as lojas onde ele é o representante no ERP),
        então usa a lista de chaves que a diretoria deixou guardada na configuração. */
-    return pzPesosCarregar().then(function(){
-      if(!(U.ver || U.ngTodas)) return { lojas:{}, _fixo:(PZ.cfg.lojasKs||[]) };
-      return lpIdx();
-    });
+    pzPesosCarregar();                  /* o peso é enfeite: nunca pode derrubar a aba */
+    PZ.passo='comercialLojaProd';
+    if(!(U.ver || U.ngTodas)) return { lojas:{}, _fixo:(PZ.cfg.lojasKs||[]) };
+    return lpIdx();
   }).then(function(idx){
     var ks;
     if(idx._fixo) ks=idx._fixo.slice();
@@ -8649,6 +8649,7 @@ function pzCarregar(forcar){
       }).filter(Boolean).sort(function(a,b){ return pzApelido(a).localeCompare(pzApelido(b),'pt-BR'); });
       if(PZ.loja && !PZ.lojas.some(function(l){ return l.k===PZ.loja; })) PZ.loja='';
       if(!PZ.loja && PZ.lojas.length) PZ.loja=PZ.lojas[0].k;
+      PZ.passo='comPezziCont';
       return getDocs(collection(db,'comPezziCont'));
     });
   }).then(function(s){
@@ -8660,6 +8661,7 @@ function pzCarregar(forcar){
   }).catch(function(e){
     console.error('pezzi:', e); PZ.lendo=false;
     PZ.erro=(e&&(e.code||e.message))||'erro';
+    PZ.erroOnde=PZ.passo;
   });
   return PZ.lendo;
 }
@@ -8802,9 +8804,13 @@ function renderPezzi(){
     pzCarregar().then(function(){ if(pagina==='pezzi') renderPezzi(); });
     return;
   }
-  if(PZ.erro){ box.innerHTML='<div class="alert a-err">Não foi possível ler os dados da rede: '+esc(PZ.erro)
-      +'<div class="mini" style="margin-top:6px">Se for permissão, falta publicar as regras do Firestore para as coleções comPezzi e comPezziCont.</div></div>'
-      +'<button class="btn btn-ghost" onclick="PZ.erro=\'\';PZ.carregou=false;renderPezzi()">↻ Tentar de novo</button>'; return; }
+  if(PZ.erro){
+    var onde=PZ.erroOnde||'comPezzi';
+    box.innerHTML='<div class="alert a-err">Não foi possível ler os dados da rede: '+esc(PZ.erro)
+      +'<div class="mini" style="margin-top:6px">Parou na coleção <b>'+esc(onde)+'</b>'
+      +(PZ.erro==='permission-denied' ? ' — falta liberar essa coleção nas regras do Firestore do projeto <b>manutencao-comodato</b>.' : '.')
+      +'<br>Logado como '+esc(U.email||'?')+'.</div></div>'
+      +'<button class="btn btn-ghost" onclick="PZ.erro=\'\';PZ.erroOnde=\'\';PZ.carregou=false;renderPezzi()">↻ Tentar de novo</button>'; return; }
   if(!PZ.lojas.length){
     if(!(U.ver||U.ngTodas) && !((PZ.cfg||{}).lojasKs||[]).length){
       box.innerHTML='<div class="empty">A diretoria ainda não ligou as lojas desta rede. Assim que abrir esta aba uma vez, elas aparecem aqui.</div>';
