@@ -9396,7 +9396,7 @@ Object.assign(window, { pzAba:pzAba, pzLoja:pzLoja, pzContar:pzContar, pzSalvarC
    mais, mesmo que o percentual do cliente mude depois.
    ===================================================================== */
 var CO={ mes:'', lin:[], fech:null, fat:null, carregou:false, lendo:false, erro:'',
-         mudou:{}, mostrar:150, ordC:'com', ordD:-1, soCom:false, busca:'' };
+         mudou:{}, mostrar:150, ordC:'com', ordD:-1, pct:'', vend:'', busca:'' };
 
 function coMesPadrao(){ return mesesAtras(1)[0]; }                 /* o mês corrente */
 function coMeses(){ return mesesAtras(14); }
@@ -9443,10 +9443,16 @@ function coMontar(){
   }).filter(function(x){ return x.fat>0 || x.pct>0; });
 }
 
+function coVendedores(){
+  var m={}; CO.lin.forEach(function(x){ m[x.vend||'—']=1; });
+  return Object.keys(m).sort(function(a,b){ return a.localeCompare(b,'pt-BR'); });
+}
 function coLinhas(){
   var q=norm(CO.busca||'');
   var l=CO.lin.filter(function(x){
-    if(CO.soCom && !(x.pct>0)) return false;
+    if(CO.pct==='com' && !(x.pct>0)) return false;
+    if(CO.pct==='sem' && x.pct>0) return false;
+    if(CO.vend && (x.vend||'—')!==CO.vend) return false;
     if(q && norm(x.nome+' '+x.vend+' '+(x.cidade||'')).indexOf(q)<0) return false;
     return true;
   });
@@ -9483,8 +9489,8 @@ function renderComissoes(){
     });
   }
   var fech=!!CO.fech, l=coLinhas();
-  var tFat=0, tCom=0, semPct=0, porV={};
-  CO.lin.forEach(function(x){
+  var tFat=0, tCom=0, semPct=0, porV={}, filtrado=!!(CO.pct||CO.vend||CO.busca);
+  l.forEach(function(x){
     tFat+=x.fat||0; tCom+=x.com||0;
     if(x.fat>0 && !(x.pct>0)) semPct++;
     var k=x.vend||'—'; var o=porV[k]=porV[k]||{ nome:k, fat:0, com:0, n:0 };
@@ -9499,8 +9505,16 @@ function renderComissoes(){
     + '</select>'
     + (fech ? '<span class="tag" style="color:var(--green);border-color:var(--green)">mês fechado</span>'
             : '<span class="tag" style="color:var(--amber);border-color:var(--amber)">em aberto</span>')
-    + '<input type="text" id="co-busca" placeholder="Buscar cliente ou vendedor…" value="'+esc(CO.busca)+'" oninput="coBusca(this.value)" style="flex:1;min-width:180px">'
-    + '<label class="chk" style="white-space:nowrap;margin:0;display:inline-flex;flex:0 0 auto"><input type="checkbox" style="flex:0 0 auto"'+(CO.soCom?' checked':'')+' onchange="coSoCom(this.checked)"> só com percentual</label>'
+    + '<select id="co-fpct" onchange="coFPct(this.value)" style="max-width:190px">'
+      + [['','Todos os clientes'],['com','Com percentual'],['sem','Sem percentual']].map(function(o){
+          return '<option value="'+o[0]+'"'+(o[0]===CO.pct?' selected':'')+'>'+esc(o[1])+'</option>'; }).join('')
+    + '</select>'
+    + '<select id="co-fvend" onchange="coFVend(this.value)" style="max-width:220px">'
+      + '<option value="">Todos os vendedores</option>'
+      + coVendedores().map(function(v){ return '<option value="'+esc(v)+'"'+(v===CO.vend?' selected':'')+'>'+esc(v)+'</option>'; }).join('')
+    + '</select>'
+    + '<input type="text" id="co-busca" placeholder="Buscar cliente…" value="'+esc(CO.busca)+'" oninput="coBusca(this.value)" style="flex:1;min-width:150px">'
+    + ((CO.pct||CO.vend||CO.busca) ? '<button class="btn btn-sm btn-ghost" onclick="coLimpar()">× limpar</button>' : '')
     + '</div>'
     + '<div class="tools" style="margin-bottom:14px">'
       + (fech ? '' : '<button class="btn btn-sm btn-ghost" onclick="$(\'co-arq\').click()">⤒ Importar planilha</button>'
@@ -9511,12 +9525,12 @@ function renderComissoes(){
               : '<button class="btn btn-sm" onclick="coFechar(this)">✓ Fechar '+esc(nomeMes(CO.mes))+'</button>')
     + '</div>'
     + '<div class="kpis">'
-      + '<div class="card"><div class="klabel">Faturamento em '+esc(nomeMes(CO.mes))+'</div><div class="kval">'+fmtRS0(tFat)+'</div>'
-        + '<div class="khint">'+CO.lin.filter(function(x){ return x.fat>0; }).length+' clientes compraram</div></div>'
+      + '<div class="card"><div class="klabel">Faturamento em '+esc(nomeMes(CO.mes))+(filtrado?' · filtrado':'')+'</div><div class="kval">'+fmtRS0(tFat)+'</div>'
+        + '<div class="khint">'+l.filter(function(x){ return x.fat>0; }).length+' clientes compraram</div></div>'
       + '<div class="card"><div class="klabel">Comissão do mês</div><div class="kval" style="color:var(--primary)">'+fmtRS(tCom)+'</div>'
         + '<div class="khint">'+(tFat?((tCom/tFat*100).toFixed(2).replace('.',',')+'% do faturamento'):'—')+'</div></div>'
-      + '<div class="card"><div class="klabel">Clientes com percentual</div><div class="kval">'+CO.lin.filter(function(x){ return x.pct>0; }).length+'</div>'
-        + '<div class="khint">de '+CO.lin.length+' na lista</div></div>'
+      + '<div class="card"><div class="klabel">Clientes com percentual</div><div class="kval">'+l.filter(function(x){ return x.pct>0; }).length+'</div>'
+        + '<div class="khint">de '+l.length+(filtrado?' no filtro · '+CO.lin.length+' no total':' na lista')+'</div></div>'
       + '<div class="card"><div class="klabel">Compraram sem percentual</div><div class="kval"'+(semPct?' style="color:var(--amber)"':'')+'>'+semPct+'</div>'
         + '<div class="khint">faturaram e não geram comissão</div></div>'
     + '</div>'
@@ -9639,7 +9653,9 @@ function coSalvar(el){
 /* ---------- filtros e ordem ---------- */
 function coMes(ym){ CO.mes=ym; CO.carregou=false; CO.mudou={}; CO.mostrar=150; renderComissoes(); }
 function coBusca(v){ CO.busca=v; CO.mostrar=150; coPintar(); }
-function coSoCom(v){ CO.soCom=!!v; CO.mostrar=150; coPintar(); }
+function coFPct(v){ CO.pct=v||''; CO.mostrar=150; renderComissoes(); }
+function coFVend(v){ CO.vend=v||''; CO.mostrar=150; renderComissoes(); }
+function coLimpar(){ CO.pct=''; CO.vend=''; CO.busca=''; CO.mostrar=150; renderComissoes(); }
 function coMais(){ CO.mostrar+=300; coPintar(); }
 function coOrd(c){
   if(CO.ordC===c) CO.ordD=-CO.ordD;
@@ -9799,8 +9815,9 @@ function coPdf(){
   setTimeout(function(){ window.print(); }, 60);
 }
 
-Object.assign(window, { renderComissoes:renderComissoes, coMes:coMes, coBusca:coBusca, coSoCom:coSoCom,
+Object.assign(window, { renderComissoes:renderComissoes, coMes:coMes, coBusca:coBusca,
   coMais:coMais, coOrd:coOrd, coMudou:coMudou, coTecla:coTecla, coSalvar:coSalvar, coDescartar:coDescartar,
+  coFPct:coFPct, coFVend:coFVend, coLimpar:coLimpar,
   coImportar:coImportar, coFechar:coFechar, coReabrir:coReabrir, coExcel:coExcel, coPdf:coPdf, CO:CO });
 
 /* ---------- pedidos por lista (botão "Pedidos por lista" na ficha) ----------
