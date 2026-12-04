@@ -9453,13 +9453,17 @@ function coCarregar(){
    esconderia justamente quem falta acertar */
 function coMontar(){
   return (clientes||[]).map(function(c){
-    var fat=coFatDe(c), pct=coPct(c), rep=coRepDe(c);
-    return { id:c.id, nome:c.nome||c.erpNome||'—', vend:c.donoNome||rep||'—', vendUid:c.donoUid||'',
-             semDono:!c.donoNome, rep:rep,
+    var fat=coFatDe(c), pct=coPct(c), rep=coRepDe(c), nv=coNomeVend(c);
+    return { id:c.id, nome:c.nome||c.erpNome||'—', vend:nv||rep||'—', vendUid:c.donoUid||'',
+             semDono:!c.donoUid, rep:rep,
              cidade:c.cidade||'', fat:fat, pct:pct, com:fat*pct/100 };
   });
 }
 
+function coNomeVend(c){
+  var u=(usuariosLista||[]).filter(function(x){ return x.uid===c.donoUid; })[0];
+  return (u && (u.nome||u.email)) || c.donoNome || '';
+}
 function coVendedores(){
   var m={}; CO.lin.forEach(function(x){ m[x.vend||'—']=1; });
   return Object.keys(m).sort(function(a,b){ return a.localeCompare(b,'pt-BR'); });
@@ -9487,6 +9491,9 @@ function coLinhas(){
 /* ---------- tela ---------- */
 function renderComissoes(){
   var box=$('co-corpo'); if(!box) return;
+  /* sem a lista de usuários o nome do vendedor sairia da foto gravada no cliente,
+     que envelhece quando a pessoa é renomeada */
+  if(!usuariosLista){ carregarUsuarios().then(renderComissoes).catch(function(e){ console.warn('usuarios:', e); }); }
   if(!CO.carregou && !CO.erro){
     box.innerHTML='<div class="empty">Lendo o faturamento de '+esc(nomeMes(CO.mes||coMesPadrao()))+'…</div>';
     coCarregar().then(renderComissoes); return;
