@@ -759,9 +759,10 @@ html[data-espelho="1"] ::-webkit-scrollbar{width:0;height:0;display:none}
 .pz-prog{height:4px;border-radius:4px;background:var(--border);overflow:hidden;margin:0 0 16px}
 .pz-prog i{display:block;height:100%;width:0;background:var(--primary);border-radius:4px;transition:width .2s}
 
-.co-salvar{position:sticky;bottom:12px;z-index:5;display:flex;gap:10px;align-items:center;flex-wrap:wrap;
-  margin-top:14px;padding:11px 14px;border-radius:14px;background:var(--card);
-  border:1px solid var(--primary);box-shadow:0 8px 24px rgba(0,0,0,.35)}
+.co-salvar{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);z-index:60;
+  width:min(680px,92vw);display:flex;gap:10px;align-items:center;flex-wrap:wrap;
+  padding:11px 14px;border-radius:14px;background:var(--card);
+  border:1px solid var(--primary);box-shadow:0 10px 30px rgba(0,0,0,.45)}
 .co-salvar span{flex:1;min-width:160px;font-size:13px}
 .co-pct{font-family:'JetBrains Mono',monospace}
 .pz-cab{display:flex;gap:12px;align-items:flex-start}
@@ -9683,18 +9684,20 @@ function coImportar(inp){
       if(vistos[c.id]) return; vistos[c.id]=1;
       achou.push({ c:c, pct:(pct>=0&&pct<=100)?pct:0, nome:nome });
     });
-    coPrevia(f.name, achou, perdidos);
+    coPrevia(f.name, achou, perdidos, (cab[cN]||'coluna '+(cN+1))+' → nome · '+(cab[cP]||'coluna '+(cP+1))+' → percentual');
   }).catch(function(e){ falha('ler a planilha')(e); });
 }
 
-function coPrevia(arq, achou, perdidos){
+function coPrevia(arq, achou, perdidos, cols){
   var muda=achou.filter(function(a){ return coPct(a.c)!==a.pct; });
-  abrirModal({ titulo:'Importar percentuais', sub:esc(arq),
+  abrirModal({ titulo:'Importar percentuais', sub:esc(arq)+(cols?' · '+esc(cols):''),
     corpo:'<div class="kpis" style="margin-bottom:12px">'
       +'<div class="card"><div class="klabel">Encontrados</div><div class="kval">'+achou.length+'</div><div class="khint">clientes da carteira</div></div>'
       +'<div class="card"><div class="klabel">Vão mudar</div><div class="kval" style="color:var(--primary)">'+muda.length+'</div><div class="khint">percentual diferente do atual</div></div>'
       +'<div class="card"><div class="klabel">Não encontrados</div><div class="kval"'+(perdidos.length?' style="color:var(--amber)"':'')+'>'+perdidos.length+'</div><div class="khint">nome fora da carteira</div></div>'
       +'</div>'
+      + (!achou.length ? '<div class="alert a-warn" style="margin-bottom:12px"><b>Nenhum nome da planilha bateu com a carteira.</b>'
+          + ' Confira se a coluna lida acima é mesmo a da razão social, e se os nomes da planilha são os do cadastro.</div>' : '')
       + (muda.length ? '<div class="det-sec">O que vai mudar</div><div style="max-height:34vh;overflow:auto"><table class="tb"><thead><tr><th>Cliente</th><th class="r">Hoje</th><th class="r">Planilha</th></tr></thead><tbody>'
           + muda.slice(0,300).map(function(a){ return '<tr><td>'+esc(a.c.nome)+'</td><td class="r">'+(coPct(a.c)?coPctTxt(coPct(a.c))+'%':'—')+'</td>'
               +'<td class="r"><b>'+(a.pct?coPctTxt(a.pct)+'%':'—')+'</b></td></tr>'; }).join('')
@@ -9704,14 +9707,29 @@ function coPrevia(arq, achou, perdidos){
           + (perdidos.length>200?'<br>… e mais '+(perdidos.length-200):'')
           + '<br><br>Esses nomes não batem com nenhum cliente da carteira. Confira a razão social na planilha ou ajuste o cadastro.</div>' : ''),
     botoes:[{ txt:'Fechar', cls:'btn-ghost', fn:fecharModal },
-            { txt:'Aplicar '+muda.length+' percentua'+(muda.length===1?'l':'is'), fn:function(){
-                muda.forEach(function(a){
-                  var lin=CO.lin.filter(function(x){ return x.id===a.c.id; })[0];
-                  CO.mudou[a.c.id]=a.pct;
-                  if(lin){ lin.pct=a.pct; lin.com=(lin.fat||0)*a.pct/100; }
+            { txt:'Gravar '+muda.length+' percentua'+(muda.length===1?'l':'is'), fn:function(el){
+                if(!muda.length){ toast('Não há percentual diferente para gravar.', true); return; }
+                var pare=ocupado(el,'Gravando…');
+                var partes=[], i;
+                for(i=0;i<muda.length;i+=400) partes.push(muda.slice(i, i+400));
+                var fila=Promise.resolve();
+                partes.forEach(function(parte){
+                  fila=fila.then(function(){
+                    var b=writeBatch(db);
+                    parte.forEach(function(a){ b.update(doc(db,'comClientes',a.c.id),
+                      { comissao:a.pct, comissaoEm:agoraISO(), comissaoPor:U.email }); });
+                    return b.commit();
+                  });
                 });
-                fecharModal(); renderComissoes();
-                toast('Confira e clique em Salvar para gravar.');
+                fila.then(function(){
+                  muda.forEach(function(a){
+                    var c=clientePorId(a.c.id); if(c) c.comissao=a.pct;
+                    var lin=CO.lin.filter(function(x){ return x.id===a.c.id; })[0];
+                    if(lin){ lin.pct=a.pct; lin.com=(lin.fat||0)*a.pct/100; }
+                  });
+                  pare(); fecharModal(); renderComissoes();
+                  toast(muda.length+' percentua'+(muda.length>1?'is gravados':'l gravado')+'.');
+                }).catch(function(e){ pare(); falha('gravar os percentuais')(e); });
               } }] });
 }
 
