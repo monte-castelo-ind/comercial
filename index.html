@@ -759,6 +759,11 @@ html[data-espelho="1"] ::-webkit-scrollbar{width:0;height:0;display:none}
 .pz-prog{height:4px;border-radius:4px;background:var(--border);overflow:hidden;margin:0 0 16px}
 .pz-prog i{display:block;height:100%;width:0;background:var(--primary);border-radius:4px;transition:width .2s}
 
+.co-salvar{position:sticky;bottom:12px;z-index:5;display:flex;gap:10px;align-items:center;flex-wrap:wrap;
+  margin-top:14px;padding:11px 14px;border-radius:14px;background:var(--card);
+  border:1px solid var(--primary);box-shadow:0 8px 24px rgba(0,0,0,.35)}
+.co-salvar span{flex:1;min-width:160px;font-size:13px}
+.co-pct{font-family:'JetBrains Mono',monospace}
 .pz-cab{display:flex;gap:12px;align-items:flex-start}
 .pz-foto{width:52px;height:52px;flex:0 0 auto;border-radius:12px;overflow:hidden;background:#fff;
   display:flex;align-items:center;justify-content:center}
@@ -1137,6 +1142,7 @@ main{min-width:0;overflow-x:clip}
     <div class="side-sec lbl admin-only">Ajustes</div>
     <button class="navbtn so-desk admin-only" data-p="importar" onclick="nav('importar')"><span class="side-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M7 8l5-5 5 5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg></span><span class="lbl">Carteira pelo ERP</span></button>
     <button class="navbtn so-desk dono-only" data-p="usuarios" onclick="nav('usuarios')"><span class="side-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 20v-1.5a3.5 3.5 0 0 0-3.5-3.5h-5A3.5 3.5 0 0 0 3 18.5V20M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM16 11l2 2 4-4"/></svg></span><span class="lbl">Usuários e níveis</span></button>
+    <button class="navbtn so-desk admin-only" data-p="comissoes" onclick="nav('comissoes')"><span class="side-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v20M17 6.5C17 4.6 14.8 3.5 12 3.5S7 4.6 7 6.5s2 2.8 5 3.5 5 1.6 5 3.5-2.2 3-5 3-5-1.1-5-3"/></svg></span><span class="lbl">Comissões</span></button>
     <button class="navbtn so-desk admin-only" data-p="config" onclick="nav('config')"><span class="side-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M14 4v4M8 10v4M16 16v4"/></svg></span><span class="lbl">Configurações</span></button>
     <div class="side-sec">Ajuda</div>
     <button class="navbtn so-desk" data-p="guia" onclick="nav('guia')"><span class="side-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5v14zM4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg></span><span class="lbl">Guia do app</span></button>
@@ -1488,6 +1494,8 @@ main{min-width:0;overflow-x:clip}
     </div>
 
     <!-- CONFIGURAÇÕES (admin) -->
+    <div class="page" id="page-comissoes"><div id="co-corpo"></div></div>
+
     <div class="page" id="page-config">
       <div class="card" style="max-width:640px">
         <div class="sect">Quem responde cada tipo de solicitação</div>
@@ -4536,6 +4544,7 @@ var TITULOS={ hoje:['Hoje','O que precisa de atenção na carteira'], carteira:[
   cmapa:['Mapa de clientes','Quem comprou no período, uma cor por vendedor'],
   guia:['Guia do app','Passo a passo de como usar o App Comercial'],
   visitas:['Visitas e contatos','Visitas, ligações e WhatsApp registrados'], solic:['Solicitações','Pedidos de preço, bonificação, equipamento e outros'],
+  comissoes:['Comissões','Percentual por cliente e o que cada vendedor tem a receber'],
   config:['Configurações','Só a diretoria vê esta tela'],
   importar:['Carteira pelo ERP','A carteira segue o representante cadastrado no ERP'],
   equipe:['Equipe','Acompanhamento da carteira de cada vendedor'],
@@ -4595,6 +4604,7 @@ function render(){
   else if(pagina==='equipe') renderEquipe();
   else if(pagina==='perdas') renderPerdas();
   else if(pagina==='pezzi') renderPezzi();
+  else if(pagina==='comissoes') renderComissoes();
   else if(pagina==='rel') renderRel();
   else if(pagina==='cmapa') renderCMapa();
   else if(pagina==='guia') renderGuia();
@@ -5938,7 +5948,11 @@ function abrirCliente(id){
       +'<div class="fld"><label>Observações</label><textarea id="fc-obs">'+esc(c?c.obs||'':'')+'</textarea></div>'
       +(U.admin&&c?'<div class="det-sec" style="margin-top:4px">Carteira</div>'
         +'<div class="fld"><label>Vendedor responsável</label><select id="fc-dono" onchange="fcDonoMarcar()"><option value="">Carregando…</option></select>'
-        +'<div class="mini" id="fc-dono-ajuda" style="margin-top:5px">Ao trocar aqui, o cliente fica travado nesta carteira: o ERP não mexe mais nele.</div></div>':''));
+        +'<div class="mini" id="fc-dono-ajuda" style="margin-top:5px">Ao trocar aqui, o cliente fica travado nesta carteira: o ERP não mexe mais nele.</div></div>'
+        /* comissão: só a diretoria vê e altera — a regra do Firestore barra os outros */
+        +'<div class="fld"><label>Comissão do vendedor (%)</label>'
+          +'<input type="text" inputmode="decimal" id="fc-com" value="'+(c&&c.comissao?String(c.comissao).replace('.',','):'')+'" placeholder="ex.: 0,75">'
+          +'<div class="mini" style="margin-top:5px">Calculada sobre o faturamento bruto do mês deste cliente. Em branco = sem comissão. A tela <b>Comissões</b> mostra todos de uma vez.</div></div>':''));
   abrirModal({ titulo:c?'Editar cliente':'Novo cliente', wide:true, corpo:corpo,
     botoes:[{ txt:'Cancelar', cls:'btn-ghost', fn:fecharModal }, { txt:'Salvar', fn:salvarCliente }] });
   fcPintarErp(); fcPintarPrecos(); proxPintar('fc-prox'); fcPagMudou(); fcPintarFotos();
@@ -6152,6 +6166,14 @@ function salvarCliente(el){
   }
   var pare=ocupado(el);
   var p;
+  /* comissão: só entra no que vai ser gravado quando quem salva é a diretoria */
+  if(U.admin && $('fc-com')){
+    var pc=String($('fc-com').value||'').trim();
+    var nc=pc===''?0:numBR(pc);
+    if(!(nc>=0) || nc>100){ toast('Comissão inválida. Use algo como 0,75.', true); $('fc-com').focus(); return; }
+    var antesCom=fc.id?clientePorId(fc.id):null;
+    if(!antesCom || (+antesCom.comissao||0)!==nc){ d.comissao=nc; d.comissaoEm=agoraISO(); d.comissaoPor=U.email; }
+  }
   /* só a diretoria passa o cliente para outra carteira */
   var donoSel=U.admin && $('fc-dono') ? $('fc-dono').value : '';
   var novoDono=donoSel ? (usuariosLista||[]).filter(function(u){ return u.uid===donoSel; })[0] : null;
@@ -9363,6 +9385,405 @@ Object.assign(window, { pzAba:pzAba, pzLoja:pzLoja, pzContar:pzContar, pzSalvarC
   pzMais:pzMais, pzZerar:pzZerar, pzAndamento:pzAndamento,
   pzSelAbrir:pzSelAbrir, pzSelTodas:pzSelTodas, pzSelMudou:pzSelMudou,
   pzComparar:pzComparar, pzHistorico:pzHistorico, renderPezzi:renderPezzi, PZ:PZ });
+
+
+/* =====================================================================
+   COMISSÕES (só a diretoria)
+   O percentual de cada cliente mora no próprio cliente (comClientes.comissao),
+   para a ficha e esta tela usarem o mesmo número. Fechar o mês grava uma
+   fotografia em comComissaoMes/<AAAA-MM>: dali em diante aquele mês não muda
+   mais, mesmo que o percentual do cliente mude depois.
+   ===================================================================== */
+var CO={ mes:'', lin:[], fech:null, fat:null, carregou:false, lendo:false, erro:'',
+         mudou:{}, mostrar:150, ordC:'com', ordD:-1, soCom:false, busca:'' };
+
+function coMesPadrao(){ return mesesAtras(1)[0]; }                 /* o mês corrente */
+function coMeses(){ return mesesAtras(14); }
+function coPct(c){ var v=+(c&&c.comissao)||0; return v>0?v:0; }
+function coPctTxt(v){ return (v>0) ? String(v).replace('.',',') : ''; }
+
+/* faturamento do cliente no mês escolhido: o índice do mês é montado uma vez,
+   pelo nome normalizado, do mesmo jeito que o resto do app liga carteira e ERP */
+function coFatDe(c){
+  if(!CO.fat) return 0;
+  var e=(typeof erpDe==='function')?erpDe(c):null;
+  var ns=[c.nome, c.erpNome, c.razao, e&&e.n, e&&e.nErp].filter(Boolean).map(normEmp);
+  for(var i=0;i<ns.length;i++) if(CO.fat[ns[i]]!=null) return CO.fat[ns[i]];
+  return 0;
+}
+
+function coCarregar(){
+  if(CO.lendo) return CO.lendo;
+  CO.erro=''; var ym=CO.mes||coMesPadrao(); CO.mes=ym;
+  CO.lendo=Promise.all([
+    getDoc(doc(db,'comComissaoMes',ym)),
+    getDoc(doc(db,'comercialClienteMes',ym))
+  ]).then(function(r){
+    CO.fech = r[0].exists() ? (r[0].data()||null) : null;
+    var ix={}, cs=(r[1].exists()?(r[1].data()||{}):{}).clientes||{};
+    Object.keys(cs).forEach(function(k){ var c=cs[k]||{}, n=normEmp(c.nome||k);
+      if(n) ix[n]=(ix[n]||0)+(c.fat||0); });
+    CO.fat=ix;
+    CO.lin = CO.fech ? (CO.fech.linhas||[]).slice() : coMontar();
+    CO.carregou=true; CO.lendo=false; CO.mudou={};
+  }).catch(function(e){
+    console.error('comissões:', e); CO.lendo=false; CO.carregou=true;
+    CO.erro=(e&&(e.code||e.message))||'erro';
+  });
+  return CO.lendo;
+}
+
+/* uma linha por cliente da carteira que faturou no mês (ou que tem percentual) */
+function coMontar(){
+  return (clientes||[]).map(function(c){
+    var fat=coFatDe(c), pct=coPct(c);
+    return { id:c.id, nome:c.nome||c.erpNome||'—', vend:c.donoNome||'—', vendUid:c.donoUid||'',
+             cidade:c.cidade||'', fat:fat, pct:pct, com:fat*pct/100 };
+  }).filter(function(x){ return x.fat>0 || x.pct>0; });
+}
+
+function coLinhas(){
+  var q=norm(CO.busca||'');
+  var l=CO.lin.filter(function(x){
+    if(CO.soCom && !(x.pct>0)) return false;
+    if(q && norm(x.nome+' '+x.vend+' '+(x.cidade||'')).indexOf(q)<0) return false;
+    return true;
+  });
+  var c=CO.ordC, d=CO.ordD;
+  l.sort(function(a,b){
+    var va=a[c], vb=b[c], r;
+    if(c==='nome'||c==='vend') r=String(va||'').localeCompare(String(vb||''),'pt-BR');
+    else { va=+va||0; vb=+vb||0; r=va-vb; }
+    return r*d || String(a.nome).localeCompare(String(b.nome),'pt-BR');
+  });
+  return l;
+}
+
+/* ---------- tela ---------- */
+function renderComissoes(){
+  var box=$('co-corpo'); if(!box) return;
+  if(!CO.carregou && !CO.erro){
+    box.innerHTML='<div class="empty">Lendo o faturamento de '+esc(nomeMes(CO.mes||coMesPadrao()))+'…</div>';
+    coCarregar().then(renderComissoes); return;
+  }
+  if(CO.erro){
+    box.innerHTML='<div class="alert a-err">Não foi possível montar as comissões: '+esc(CO.erro)
+      +'<div class="mini" style="margin-top:6px">Se for permissão, falta liberar <b>comComissaoMes</b> nas regras do Firestore.</div></div>'
+      +'<button class="btn btn-ghost" onclick="CO.erro=\'\';CO.carregou=false;renderComissoes()">↻ Tentar de novo</button>';
+    return;
+  }
+  /* a carteira chega por onSnapshot e pode mudar enquanto a tela está aberta:
+     mês em aberto é sempre remontado, guardando o que ainda não foi gravado */
+  if(!CO.fech){
+    CO.lin=coMontar();
+    Object.keys(CO.mudou).forEach(function(id){
+      var x=CO.lin.filter(function(y){ return y.id===id; })[0];
+      if(x){ x.pct=CO.mudou[id]; x.com=(x.fat||0)*x.pct/100; }
+    });
+  }
+  var fech=!!CO.fech, l=coLinhas();
+  var tFat=0, tCom=0, semPct=0, porV={};
+  CO.lin.forEach(function(x){
+    tFat+=x.fat||0; tCom+=x.com||0;
+    if(x.fat>0 && !(x.pct>0)) semPct++;
+    var k=x.vend||'—'; var o=porV[k]=porV[k]||{ nome:k, fat:0, com:0, n:0 };
+    o.fat+=x.fat||0; o.com+=x.com||0; if(x.pct>0) o.n++;
+  });
+  var vs=Object.keys(porV).map(function(k){ return porV[k]; }).sort(function(a,b){ return b.com-a.com; });
+
+  box.innerHTML =
+    '<div class="tools" style="margin-bottom:12px">'
+    + '<select id="co-mes" onchange="coMes(this.value)" style="max-width:170px">'
+      + coMeses().map(function(m){ return '<option value="'+m+'"'+(m===CO.mes?' selected':'')+'>'+esc(nomeMes(m))+'</option>'; }).join('')
+    + '</select>'
+    + (fech ? '<span class="tag" style="color:var(--green);border-color:var(--green)">mês fechado</span>'
+            : '<span class="tag" style="color:var(--amber);border-color:var(--amber)">em aberto</span>')
+    + '<input type="text" id="co-busca" placeholder="Buscar cliente ou vendedor…" value="'+esc(CO.busca)+'" oninput="coBusca(this.value)" style="flex:1;min-width:180px">'
+    + '<label class="chk" style="white-space:nowrap;margin:0;display:inline-flex;flex:0 0 auto"><input type="checkbox" style="flex:0 0 auto"'+(CO.soCom?' checked':'')+' onchange="coSoCom(this.checked)"> só com percentual</label>'
+    + '</div>'
+    + '<div class="tools" style="margin-bottom:14px">'
+      + (fech ? '' : '<button class="btn btn-sm btn-ghost" onclick="$(\'co-arq\').click()">⤒ Importar planilha</button>'
+                   + '<input type="file" id="co-arq" accept=".xlsx,.xls,.csv" style="display:none" onchange="coImportar(this)">')
+      + '<button class="btn btn-sm btn-ghost" onclick="coExcel()">⤓ Baixar planilha</button>'
+      + '<button class="btn btn-sm btn-ghost" onclick="coPdf()">⎙ Relatório PDF</button>'
+      + (fech ? '<button class="btn btn-sm btn-ghost" onclick="coReabrir()">↺ Reabrir mês</button>'
+              : '<button class="btn btn-sm" onclick="coFechar(this)">✓ Fechar '+esc(nomeMes(CO.mes))+'</button>')
+    + '</div>'
+    + '<div class="kpis">'
+      + '<div class="card"><div class="klabel">Faturamento em '+esc(nomeMes(CO.mes))+'</div><div class="kval">'+fmtRS0(tFat)+'</div>'
+        + '<div class="khint">'+CO.lin.filter(function(x){ return x.fat>0; }).length+' clientes compraram</div></div>'
+      + '<div class="card"><div class="klabel">Comissão do mês</div><div class="kval" style="color:var(--primary)">'+fmtRS(tCom)+'</div>'
+        + '<div class="khint">'+(tFat?((tCom/tFat*100).toFixed(2).replace('.',',')+'% do faturamento'):'—')+'</div></div>'
+      + '<div class="card"><div class="klabel">Clientes com percentual</div><div class="kval">'+CO.lin.filter(function(x){ return x.pct>0; }).length+'</div>'
+        + '<div class="khint">de '+CO.lin.length+' na lista</div></div>'
+      + '<div class="card"><div class="klabel">Compraram sem percentual</div><div class="kval"'+(semPct?' style="color:var(--amber)"':'')+'>'+semPct+'</div>'
+        + '<div class="khint">faturaram e não geram comissão</div></div>'
+    + '</div>'
+    + (vs.length ? '<div class="det-sec">Por vendedor</div><div class="tscroll" style="max-height:none;overflow:visible">'
+        + '<table class="tb"><thead><tr><th>Vendedor</th><th class="r">Faturamento</th><th class="r">Clientes com %</th><th class="r">Comissão</th></tr></thead><tbody>'
+        + vs.map(function(v){ return '<tr><td>'+esc(v.nome)+'</td><td class="r">'+fmtRS0(v.fat)+'</td>'
+            + '<td class="r">'+v.n+'</td><td class="r"><b>'+fmtRS(v.com)+'</b></td></tr>'; }).join('')
+        + '<tr><td><b>Total</b></td><td class="r"><b>'+fmtRS0(tFat)+'</b></td><td class="r"></td><td class="r"><b>'+fmtRS(tCom)+'</b></td></tr>'
+        + '</tbody></table></div>' : '')
+    + '<div class="det-sec">Cliente a cliente</div>'
+    + '<div class="mini" style="margin:-6px 0 10px">'
+      + (fech ? 'Mês fechado: os percentuais abaixo são os que valiam no fechamento.'
+              : 'Clique no percentual e digite. Enter (ou ↓) desce para o próximo cliente, como numa planilha.')+'</div>'
+    + '<div id="co-tab"></div>'
+    + '<div id="co-barra"></div>'
+    /* a explicação mora aqui, e não no Guia do app: o guia é dos vendedores,
+       e comissão é assunto da diretoria */
+    + '<div class="mini" style="margin-top:16px;line-height:1.65">'
+      + '<b>Como funciona.</b> O percentual fica no cadastro de cada cliente — dá para editar aqui na tabela '
+      + 'ou na ficha dele, em <b>Editar → Comissão do vendedor</b>. Só a diretoria vê e altera esse campo; '
+      + 'a regra do Firestore barra os outros, não só a tela. A comissão é <b>faturamento bruto do mês × percentual</b>, '
+      + 'com o faturamento vindo do ERP, o mesmo da carteira.<br>'
+      + '<b>Importar planilha.</b> Aceita Excel ou CSV com uma coluna de razão social (ou nome) e outra de percentual. '
+      + 'O app casa pelo nome, mostra o que vai mudar e o que não encontrou, e só grava depois que você confere e salva.<br>'
+      + '<b>Fechar o mês.</b> Congela os percentuais e os valores daquele mês. Mudar o percentual de um cliente depois '
+      + 'disso não altera mais o que já foi fechado — o mês só volta a calcular se você reabrir.'
+    + '</div>';
+  coPintar();
+}
+
+function coPintar(){
+  var box=$('co-tab'); if(!box) return;
+  var fech=!!CO.fech, l=coLinhas(), mostra=l.slice(0, CO.mostrar);
+  var seta=function(c){ return CO.ordC===c ? (CO.ordD>0?' ↑':' ↓') : ''; };
+  var th=function(c,t,r){ return '<th'+(r?' class="r"':'')+' style="cursor:pointer'+(CO.ordC===c?';color:var(--text)':'')+'" onclick="coOrd(\''+c+'\')">'+esc(t)+seta(c)+'</th>'; };
+  box.innerHTML='<table class="tb"><thead><tr>'
+    + th('nome','Cliente') + th('vend','Vendedor') + th('fat','Faturamento',1)
+    + th('pct','% comissão',1) + th('com','Comissão',1)
+    + '</tr></thead><tbody>'
+    + (mostra.length ? mostra.map(function(x){
+        var mu=CO.mudou[x.id]!=null;
+        return '<tr'+(mu?' style="background:var(--prim-suave)"':'')+'>'
+          +'<td>'+esc(x.nome)+(x.cidade?'<div class="mini">'+esc(x.cidade)+'</div>':'')+'</td>'
+          +'<td>'+esc(x.vend)+'</td>'
+          +'<td class="r">'+fmtRS0(x.fat)+'</td>'
+          +'<td class="r">'+(fech
+              ? (x.pct>0?coPctTxt(x.pct)+'%':'—')
+              : '<input type="text" class="co-pct" data-id="'+esc(x.id)+'" inputmode="decimal" value="'+esc(coPctTxt(mu?CO.mudou[x.id]:x.pct))+'"'
+                +' placeholder="—" onchange="coMudou(this)" onkeydown="coTecla(event,this)"'
+                +' style="width:86px;text-align:right;padding:5px 8px;font-size:13px">')+'</td>'
+          +'<td class="r"'+(x.com>0?' style="font-weight:700"':'')+'>'+(x.com>0?fmtRS(x.com):'—')+'</td></tr>'; }).join('')
+      : '<tr><td colspan="5" class="mini" style="padding:14px">Nenhum cliente com faturamento ou percentual neste mês.</td></tr>')
+    + '</tbody></table>'
+    + (l.length>mostra.length ? '<button class="btn btn-ghost btn-sm" style="margin-top:10px" onclick="coMais()">Mostrar mais ('+(l.length-mostra.length)+' clientes)</button>' : '');
+  coBarra();
+}
+
+/* barra que aparece quando há percentual alterado e ainda não gravado */
+function coBarra(){
+  var b=$('co-barra'); if(!b) return;
+  var n=Object.keys(CO.mudou).length;
+  b.innerHTML = n ? '<div class="co-salvar"><span>'+n+(n>1?' percentuais alterados, ainda não gravados.':' percentual alterado, ainda não gravado.')+'</span>'
+      +'<button class="btn btn-sm btn-ghost" onclick="coDescartar()">Descartar</button>'
+      +'<button class="btn btn-sm" onclick="coSalvar(this)">Salvar '+n+' alteraç'+(n>1?'ões':'ão')+'</button></div>' : '';
+}
+
+/* ---------- edição ---------- */
+function coMudou(inp){
+  var id=inp.getAttribute('data-id'), v=String(inp.value||'').trim();
+  var lin=CO.lin.filter(function(x){ return x.id===id; })[0]; if(!lin) return;
+  var n=v===''?0:numBR(v);
+  if(!(n>=0) || n>100){ toast('Percentual inválido. Use algo como 0,75.', true); inp.value=coPctTxt(lin.pct); return; }
+  if(n===lin.pct){ delete CO.mudou[id]; } else CO.mudou[id]=n;
+  lin.pct=n; lin.com=(lin.fat||0)*n/100;
+  coPintarLinha(id, inp);
+  coBarra();
+}
+/* repinta só o que mudou: a tabela inteira perderia o foco do teclado */
+function coPintarLinha(id, inp){
+  var tr=inp.closest('tr'); if(!tr) return;
+  var lin=CO.lin.filter(function(x){ return x.id===id; })[0];
+  var tds=tr.querySelectorAll('td');
+  if(tds[4]) tds[4].innerHTML=(lin.com>0?fmtRS(lin.com):'—');
+  if(tds[4]) tds[4].style.fontWeight=lin.com>0?'700':'';
+  tr.style.background=(CO.mudou[id]!=null)?'var(--prim-suave)':'';
+}
+function coTecla(ev, inp){
+  if(ev.key!=='Enter' && ev.key!=='ArrowDown' && ev.key!=='ArrowUp') return;
+  ev.preventDefault();
+  var todos=Array.prototype.slice.call(document.querySelectorAll('.co-pct'));
+  var i=todos.indexOf(inp); if(i<0) return;
+  var j=(ev.key==='ArrowUp')?i-1:i+1;
+  if(todos[j]){ inp.blur(); todos[j].focus(); todos[j].select(); }
+  else inp.blur();
+}
+function coDescartar(){
+  CO.mudou={}; CO.carregou=false; renderComissoes();
+}
+function coSalvar(el){
+  var ids=Object.keys(CO.mudou); if(!ids.length) return;
+  var pare=ocupado(el,'Salvando…');
+  var partes=[], i;
+  for(i=0;i<ids.length;i+=400) partes.push(ids.slice(i, i+400));
+  var fila=Promise.resolve();
+  partes.forEach(function(p){
+    fila=fila.then(function(){
+      var b=writeBatch(db);
+      p.forEach(function(id){ b.update(doc(db,'comClientes',id),
+        { comissao:CO.mudou[id], comissaoEm:agoraISO(), comissaoPor:U.email }); });
+      return b.commit();
+    });
+  });
+  fila.then(function(){
+    ids.forEach(function(id){ var c=clientePorId(id); if(c) c.comissao=CO.mudou[id]; });
+    CO.mudou={}; pare(); toast(ids.length+' percentua'+(ids.length>1?'is gravados':'l gravado')+'.');
+    coBarra(); coPintar();
+  }).catch(function(e){ pare(); falha('gravar os percentuais')(e); });
+}
+
+/* ---------- filtros e ordem ---------- */
+function coMes(ym){ CO.mes=ym; CO.carregou=false; CO.mudou={}; CO.mostrar=150; renderComissoes(); }
+function coBusca(v){ CO.busca=v; CO.mostrar=150; coPintar(); }
+function coSoCom(v){ CO.soCom=!!v; CO.mostrar=150; coPintar(); }
+function coMais(){ CO.mostrar+=300; coPintar(); }
+function coOrd(c){
+  if(CO.ordC===c) CO.ordD=-CO.ordD;
+  else { CO.ordC=c; CO.ordD=(c==='nome'||c==='vend')?1:-1; }
+  CO.mostrar=150; coPintar();
+}
+
+/* ---------- importar a planilha de percentuais ---------- */
+function coImportar(inp){
+  var f=inp.files&&inp.files[0]; inp.value=''; if(!f) return;
+  if(CO.fech){ toast('O mês está fechado. Reabra antes de importar.', true); return; }
+  var csv=/\.csv$/i.test(f.name);
+  var p=csv ? f.text().then(lerCSV)
+    : carregarXLSX().then(function(){ return f.arrayBuffer(); }).then(function(buf){
+        var wb=XLSX.read(buf,{type:'array'}); var ws=wb.Sheets[wb.SheetNames[0]];
+        return XLSX.utils.sheet_to_json(ws,{header:1, defval:'', raw:false}); });
+  p.then(function(rows){
+    rows=(rows||[]).map(function(r){ return (r||[]).map(function(x){ return String(x==null?'':x).trim(); }); })
+      .filter(function(r){ return r.some(Boolean); });
+    if(!rows.length) throw new Error('a planilha está vazia');
+    /* cabeçalho: a primeira linha que tem duas colunas preenchidas */
+    var h=0; for(var i=0;i<Math.min(rows.length,10);i++){ if(rows[i].filter(Boolean).length>=2){ h=i; break; } }
+    var cab=rows[h]||[], linhas=rows.slice(h+1);
+    var acha=function(re){ for(var i=0;i<cab.length;i++) if(re.test(norm(cab[i]))) return i; return -1; };
+    var cN=acha(/RAZAO|CLIENTE|^NOME|FANTASIA/), cP=acha(/COMISS|PERCENT|^PCT|^%/);
+    if(cN<0) cN=0;
+    if(cP<0) cP=(cab.length>1?1:-1);
+    if(cP<0) throw new Error('não achei a coluna do percentual');
+    /* índice da carteira por todos os nomes conhecidos de cada cliente */
+    var idx={};
+    (clientes||[]).forEach(function(c){
+      var e=(typeof erpDe==='function')?erpDe(c):null;
+      [c.razao, c.nome, c.erpNome, e&&e.n, e&&e.nErp].filter(Boolean).forEach(function(n){
+        var k=normEmp(n); if(k && !idx[k]) idx[k]=c; });
+    });
+    var achou=[], perdidos=[], vistos={};
+    linhas.forEach(function(r){
+      var nome=String(r[cN]||'').trim(); if(!nome) return;
+      var pct=numBR(String(r[cP]||'').replace('%',''));
+      var c=idx[normEmp(nome)];
+      if(!c){ perdidos.push(nome); return; }
+      if(vistos[c.id]) return; vistos[c.id]=1;
+      achou.push({ c:c, pct:(pct>=0&&pct<=100)?pct:0, nome:nome });
+    });
+    coPrevia(f.name, achou, perdidos);
+  }).catch(function(e){ falha('ler a planilha')(e); });
+}
+
+function coPrevia(arq, achou, perdidos){
+  var muda=achou.filter(function(a){ return coPct(a.c)!==a.pct; });
+  abrirModal({ titulo:'Importar percentuais', sub:esc(arq),
+    corpo:'<div class="kpis" style="margin-bottom:12px">'
+      +'<div class="card"><div class="klabel">Encontrados</div><div class="kval">'+achou.length+'</div><div class="khint">clientes da carteira</div></div>'
+      +'<div class="card"><div class="klabel">Vão mudar</div><div class="kval" style="color:var(--primary)">'+muda.length+'</div><div class="khint">percentual diferente do atual</div></div>'
+      +'<div class="card"><div class="klabel">Não encontrados</div><div class="kval"'+(perdidos.length?' style="color:var(--amber)"':'')+'>'+perdidos.length+'</div><div class="khint">nome fora da carteira</div></div>'
+      +'</div>'
+      + (muda.length ? '<div class="det-sec">O que vai mudar</div><div style="max-height:34vh;overflow:auto"><table class="tb"><thead><tr><th>Cliente</th><th class="r">Hoje</th><th class="r">Planilha</th></tr></thead><tbody>'
+          + muda.slice(0,300).map(function(a){ return '<tr><td>'+esc(a.c.nome)+'</td><td class="r">'+(coPct(a.c)?coPctTxt(coPct(a.c))+'%':'—')+'</td>'
+              +'<td class="r"><b>'+(a.pct?coPctTxt(a.pct)+'%':'—')+'</b></td></tr>'; }).join('')
+          + '</tbody></table></div>' : '<div class="mini">Nenhum percentual diferente do que já está no app.</div>')
+      + (perdidos.length ? '<div class="det-sec">Não encontrados</div><div class="mini" style="max-height:18vh;overflow:auto">'
+          + perdidos.slice(0,200).map(esc).join('<br>')
+          + (perdidos.length>200?'<br>… e mais '+(perdidos.length-200):'')
+          + '<br><br>Esses nomes não batem com nenhum cliente da carteira. Confira a razão social na planilha ou ajuste o cadastro.</div>' : ''),
+    botoes:[{ txt:'Fechar', cls:'btn-ghost', fn:fecharModal },
+            { txt:'Aplicar '+muda.length+' percentua'+(muda.length===1?'l':'is'), fn:function(){
+                muda.forEach(function(a){
+                  var lin=CO.lin.filter(function(x){ return x.id===a.c.id; })[0];
+                  CO.mudou[a.c.id]=a.pct;
+                  if(lin){ lin.pct=a.pct; lin.com=(lin.fat||0)*a.pct/100; }
+                });
+                fecharModal(); renderComissoes();
+                toast('Confira e clique em Salvar para gravar.');
+              } }] });
+}
+
+/* ---------- fechar e reabrir o mês ---------- */
+function coFechar(el){
+  if(Object.keys(CO.mudou).length){ toast('Salve os percentuais alterados antes de fechar o mês.', true); return; }
+  if(!confirm('Fechar '+nomeMes(CO.mes)+'?\n\nOs percentuais e os valores deste mês ficam congelados. Mudar o percentual de um cliente depois disso não altera mais este mês.')) return;
+  var tFat=0, tCom=0, porV={};
+  CO.lin.forEach(function(x){ tFat+=x.fat||0; tCom+=x.com||0;
+    var o=porV[x.vend||'—']=porV[x.vend||'—']||{ nome:x.vend||'—', fat:0, com:0 };
+    o.fat+=x.fat||0; o.com+=x.com||0; });
+  var d={ mes:CO.mes, fechadoEm:agoraISO(), fechadoPor:U.email, fechadoNome:U.nome||U.email,
+          totalFat:tFat, totalCom:tCom,
+          vendedores:Object.keys(porV).map(function(k){ return porV[k]; }),
+          linhas:CO.lin.map(function(x){ return { id:x.id, nome:x.nome, vend:x.vend, vendUid:x.vendUid,
+                                                  cidade:x.cidade, fat:x.fat, pct:x.pct, com:x.com }; }) };
+  var pare=ocupado(el,'Fechando…');
+  setDoc(doc(db,'comComissaoMes',CO.mes), d).then(function(){
+    pare(); CO.carregou=false; renderComissoes(); toast(nomeMes(CO.mes)+' fechado.');
+  }).catch(function(e){ pare(); falha('fechar o mês')(e); });
+}
+function coReabrir(){
+  if(!confirm('Reabrir '+nomeMes(CO.mes)+'?\n\nOs valores voltam a ser calculados com os percentuais de agora.')) return;
+  deleteDoc(doc(db,'comComissaoMes',CO.mes)).then(function(){
+    CO.carregou=false; renderComissoes(); toast(nomeMes(CO.mes)+' reaberto.');
+  }).catch(falha('reabrir o mês'));
+}
+
+/* ---------- relatórios ---------- */
+function coExcel(){
+  carregarXLSX().then(function(){
+    var l=coLinhas();
+    var dados=[['Cliente','Cidade','Vendedor','Faturamento','% comissão','Comissão']].concat(
+      l.map(function(x){ return [x.nome, x.cidade||'', x.vend, x.fat||0, x.pct||0, x.com||0]; }));
+    dados.push([]); dados.push(['Total','','', l.reduce(function(t,x){ return t+(x.fat||0); },0), '',
+                                l.reduce(function(t,x){ return t+(x.com||0); },0)]);
+    var ws=XLSX.utils.aoa_to_sheet(dados);
+    ws['!cols']=[{wch:42},{wch:18},{wch:22},{wch:14},{wch:12},{wch:14}];
+    var wb=XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'Comissões');
+    XLSX.writeFile(wb, 'comissoes-'+CO.mes+'.xlsx');
+  }).catch(falha('montar a planilha'));
+}
+function coPdf(){
+  var l=coLinhas(); if(!l.length){ toast('Nada para imprimir.', true); return; }
+  var tFat=l.reduce(function(t,x){ return t+(x.fat||0); },0), tCom=l.reduce(function(t,x){ return t+(x.com||0); },0);
+  var porV={}; l.forEach(function(x){ var o=porV[x.vend||'—']=porV[x.vend||'—']||{ nome:x.vend||'—', fat:0, com:0 };
+    o.fat+=x.fat||0; o.com+=x.com||0; });
+  var vs=Object.keys(porV).map(function(k){ return porV[k]; }).sort(function(a,b){ return b.com-a.com; });
+  $('eq-print').innerHTML='<h1>Comissões · '+esc(nomeMes(CO.mes))+'</h1>'
+    + '<div class="sub">Panificadora Monte Castelo · gerado em '+new Date().toLocaleString('pt-BR')+' por '+esc(U.nome||U.email)
+      + ' · '+(CO.fech?'mês fechado em '+fmtDia(String(CO.fech.fechadoEm||'').slice(0,10)):'mês em aberto')+'</div>'
+    + '<div class="tot"><span>Faturamento: <b>'+fmtRS0(tFat)+'</b></span><span>Comissão: <b>'+fmtRS(tCom)+'</b></span>'
+      + '<span>Clientes: <b>'+l.length+'</b></span></div>'
+    + '<table><thead><tr><th>Vendedor</th><th class="r">Faturamento</th><th class="r">Comissão</th></tr></thead><tbody>'
+    + vs.map(function(v){ return '<tr><td>'+esc(v.nome)+'</td><td class="r">'+fmtRS0(v.fat)+'</td><td class="r">'+fmtRS(v.com)+'</td></tr>'; }).join('')
+    + '</tbody></table>'
+    + '<h1 style="margin-top:16px">Cliente a cliente</h1>'
+    + '<table><thead><tr><th>Cliente</th><th>Vendedor</th><th class="r">Faturamento</th><th class="r">%</th><th class="r">Comissão</th></tr></thead><tbody>'
+    + l.map(function(x){ return '<tr><td>'+esc(x.nome)+'</td><td>'+esc(x.vend)+'</td><td class="r">'+fmtRS0(x.fat)+'</td>'
+        + '<td class="r">'+(x.pct?coPctTxt(x.pct)+'%':'—')+'</td><td class="r">'+(x.com?fmtRS(x.com):'—')+'</td></tr>'; }).join('')
+    + '<tr class="ini"><td style="font-weight:800">Total</td><td></td><td class="r" style="font-weight:800">'+fmtRS0(tFat)+'</td>'
+      + '<td></td><td class="r" style="font-weight:800">'+fmtRS(tCom)+'</td></tr>'
+    + '</tbody></table>';
+  document.body.classList.add('imp-eq');
+  var fim=function(){ document.body.classList.remove('imp-eq'); window.removeEventListener('afterprint', fim); };
+  window.addEventListener('afterprint', fim);
+  setTimeout(function(){ window.print(); }, 60);
+}
+
+Object.assign(window, { renderComissoes:renderComissoes, coMes:coMes, coBusca:coBusca, coSoCom:coSoCom,
+  coMais:coMais, coOrd:coOrd, coMudou:coMudou, coTecla:coTecla, coSalvar:coSalvar, coDescartar:coDescartar,
+  coImportar:coImportar, coFechar:coFechar, coReabrir:coReabrir, coExcel:coExcel, coPdf:coPdf, CO:CO });
 
 /* ---------- pedidos por lista (botão "Pedidos por lista" na ficha) ----------
    Junta as compras dia a dia de todos os produtos (comercialLojaProd, campo compras) por DATA: cada dia com
