@@ -9396,7 +9396,7 @@ Object.assign(window, { pzAba:pzAba, pzLoja:pzLoja, pzContar:pzContar, pzSalvarC
    mais, mesmo que o percentual do cliente mude depois.
    ===================================================================== */
 var CO={ mes:'', lin:[], fech:null, fat:null, carregou:false, lendo:false, erro:'',
-         mudou:{}, mostrar:150, ordC:'com', ordD:-1, pct:'', vend:'', busca:'' };
+         mudou:{}, mostrar:150, ordC:'com', ordD:-1, pct:'', vend:'', busca:'', rep:null };
 
 function coMesPadrao(){ return mesesAtras(1)[0]; }                 /* o mês corrente */
 function coMeses(){ return mesesAtras(14); }
@@ -9405,12 +9405,23 @@ function coPctTxt(v){ return (v>0) ? String(v).replace('.',',') : ''; }
 
 /* faturamento do cliente no mês escolhido: o índice do mês é montado uma vez,
    pelo nome normalizado, do mesmo jeito que o resto do app liga carteira e ERP */
+function coNomes(c){
+  var e=(typeof erpDe==='function')?erpDe(c):null;
+  return [c.nome, c.erpNome, c.razao, e&&e.n, e&&e.nErp].filter(Boolean).map(normEmp);
+}
 function coFatDe(c){
   if(!CO.fat) return 0;
-  var e=(typeof erpDe==='function')?erpDe(c):null;
-  var ns=[c.nome, c.erpNome, c.razao, e&&e.n, e&&e.nErp].filter(Boolean).map(normEmp);
+  var ns=coNomes(c);
   for(var i=0;i<ns.length;i++) if(CO.fat[ns[i]]!=null) return CO.fat[ns[i]];
   return 0;
+}
+/* o representante que o ERP traz no faturamento do mês: serve de vendedor
+   quando o cliente ainda não tem dono na carteira (senão caía tudo em "—") */
+function coRepDe(c){
+  if(!CO.rep) return '';
+  var ns=coNomes(c);
+  for(var i=0;i<ns.length;i++) if(CO.rep[ns[i]]) return CO.rep[ns[i]];
+  return '';
 }
 
 function coCarregar(){
@@ -9421,10 +9432,13 @@ function coCarregar(){
     getDoc(doc(db,'comercialClienteMes',ym))
   ]).then(function(r){
     CO.fech = r[0].exists() ? (r[0].data()||null) : null;
-    var ix={}, cs=(r[1].exists()?(r[1].data()||{}):{}).clientes||{};
+    var ix={}, rp={}, cs=(r[1].exists()?(r[1].data()||{}):{}).clientes||{};
     Object.keys(cs).forEach(function(k){ var c=cs[k]||{}, n=normEmp(c.nome||k);
-      if(n) ix[n]=(ix[n]||0)+(c.fat||0); });
-    CO.fat=ix;
+      if(!n) return;
+      ix[n]=(ix[n]||0)+(c.fat||0);
+      if(c.rep && !rp[n]) rp[n]=String(c.rep).trim();
+    });
+    CO.fat=ix; CO.rep=rp;
     CO.lin = CO.fech ? (CO.fech.linhas||[]).slice() : coMontar();
     CO.carregou=true; CO.lendo=false; CO.mudou={};
   }).catch(function(e){
@@ -9434,13 +9448,16 @@ function coCarregar(){
   return CO.lendo;
 }
 
-/* uma linha por cliente da carteira que faturou no mês (ou que tem percentual) */
+/* uma linha por cliente da carteira — TODOS, inclusive quem não comprou no mês:
+   é aqui que o percentual é preenchido, então esconder quem está zerado
+   esconderia justamente quem falta acertar */
 function coMontar(){
   return (clientes||[]).map(function(c){
-    var fat=coFatDe(c), pct=coPct(c);
-    return { id:c.id, nome:c.nome||c.erpNome||'—', vend:c.donoNome||'—', vendUid:c.donoUid||'',
+    var fat=coFatDe(c), pct=coPct(c), rep=coRepDe(c);
+    return { id:c.id, nome:c.nome||c.erpNome||'—', vend:c.donoNome||rep||'—', vendUid:c.donoUid||'',
+             semDono:!c.donoNome, rep:rep,
              cidade:c.cidade||'', fat:fat, pct:pct, com:fat*pct/100 };
-  }).filter(function(x){ return x.fat>0 || x.pct>0; });
+  });
 }
 
 function coVendedores(){
@@ -9452,6 +9469,7 @@ function coLinhas(){
   var l=CO.lin.filter(function(x){
     if(CO.pct==='com' && !(x.pct>0)) return false;
     if(CO.pct==='sem' && x.pct>0) return false;
+    if(CO.pct==='fat' && !(x.fat>0)) return false;
     if(CO.vend && (x.vend||'—')!==CO.vend) return false;
     if(q && norm(x.nome+' '+x.vend+' '+(x.cidade||'')).indexOf(q)<0) return false;
     return true;
@@ -9506,7 +9524,7 @@ function renderComissoes(){
     + (fech ? '<span class="tag" style="color:var(--green);border-color:var(--green)">mês fechado</span>'
             : '<span class="tag" style="color:var(--amber);border-color:var(--amber)">em aberto</span>')
     + '<select id="co-fpct" onchange="coFPct(this.value)" style="max-width:190px">'
-      + [['','Todos os clientes'],['com','Com percentual'],['sem','Sem percentual']].map(function(o){
+      + [['','Todos os clientes'],['com','Com percentual'],['sem','Sem percentual'],['fat','Compraram no mês']].map(function(o){
           return '<option value="'+o[0]+'"'+(o[0]===CO.pct?' selected':'')+'>'+esc(o[1])+'</option>'; }).join('')
     + '</select>'
     + '<select id="co-fvend" onchange="coFVend(this.value)" style="max-width:220px">'
@@ -9574,7 +9592,7 @@ function coPintar(){
         var mu=CO.mudou[x.id]!=null;
         return '<tr'+(mu?' style="background:var(--prim-suave)"':'')+'>'
           +'<td>'+esc(x.nome)+(x.cidade?'<div class="mini">'+esc(x.cidade)+'</div>':'')+'</td>'
-          +'<td>'+esc(x.vend)+'</td>'
+          +'<td>'+esc(x.vend)+(x.semDono&&x.rep?'<div class="mini" style="color:var(--amber)">pelo ERP · sem dono na carteira</div>':'')+'</td>'
           +'<td class="r">'+fmtRS0(x.fat)+'</td>'
           +'<td class="r">'+(fech
               ? (x.pct>0?coPctTxt(x.pct)+'%':'—')
@@ -9760,8 +9778,9 @@ function coFechar(el){
   var d={ mes:CO.mes, fechadoEm:agoraISO(), fechadoPor:U.email, fechadoNome:U.nome||U.email,
           totalFat:tFat, totalCom:tCom,
           vendedores:Object.keys(porV).map(function(k){ return porV[k]; }),
-          linhas:CO.lin.map(function(x){ return { id:x.id, nome:x.nome, vend:x.vend, vendUid:x.vendUid,
-                                                  cidade:x.cidade, fat:x.fat, pct:x.pct, com:x.com }; }) };
+          linhas:CO.lin.filter(function(x){ return x.fat>0 || x.pct>0; })
+                 .map(function(x){ return { id:x.id, nome:x.nome, vend:x.vend, vendUid:x.vendUid,
+                                            cidade:x.cidade, fat:x.fat, pct:x.pct, com:x.com }; }) };
   var pare=ocupado(el,'Fechando…');
   setDoc(doc(db,'comComissaoMes',CO.mes), d).then(function(){
     pare(); CO.carregou=false; renderComissoes(); toast(nomeMes(CO.mes)+' fechado.');
