@@ -705,8 +705,13 @@ details.mais[open]{padding-bottom:4px}
 .cl-card{background:var(--card-2);border:1px solid var(--border);border-radius:16px;padding:14px;margin-bottom:14px}
 .cl-fat{font:800 30px 'Archivo',sans-serif;letter-spacing:-1px;margin:2px 0 1px}
 .cl-bars{display:flex;align-items:flex-end;gap:4px;height:74px;margin-top:12px}
-.cl-bars i{flex:1;background:var(--primary);border-radius:3px 3px 0 0;opacity:.5;min-height:2px}
-.cl-bars i.on{opacity:1}
+.cl-b{flex:1;min-width:0;height:100%;display:flex;align-items:flex-end;padding:0 1px;
+  background:none;border:none;border-radius:6px;cursor:pointer}
+.cl-b i{width:100%;display:block;background:var(--primary);border-radius:3px 3px 0 0;opacity:.5;min-height:2px}
+.cl-b.on i{opacity:1}
+.cl-bars.tem-sel .cl-b i{opacity:.22}
+.cl-bars.tem-sel .cl-b.sel i{opacity:1}
+.cl-b.sel{box-shadow:0 2px 0 var(--primary)}
 .cl-tit{font:800 16px 'Archivo',sans-serif;margin:16px 0 9px;padding:0 2px}
 .cl-lista{background:var(--card-2);border:1px solid var(--border);border-radius:16px;padding:2px 13px}
 .cl-lin{display:flex;align-items:center;gap:11px;padding:12px 2px;border-bottom:1px solid var(--border);
@@ -825,6 +830,91 @@ html[data-espelho="1"] ::-webkit-scrollbar{width:0;height:0;display:none}
 .pz-step2.curto .pz-qi{font-size:17px;width:62px}
 .pz-pedd .pz-pe{margin-top:3px}
 .pz-pedd .pz-volta{display:inline-block;margin-top:2px;font-size:11px;text-align:right}
+/* ---------- Super Pezzi: rodízio dos técnicos ---------- */
+.rod-top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:12px}
+.rod-mes{display:flex;align-items:center;gap:8px;font:800 17px 'Archivo',sans-serif}
+.rod-mes .chip{padding:4px 11px;font-size:15px}
+.rod-kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}
+@media(max-width:900px){.rod-kpis{grid-template-columns:repeat(2,1fr)}}
+.rod-wrap{max-height:none;border:none;overflow-x:auto}
+.rod-tab th,.rod-tab td{padding:5px 4px;text-align:center}
+.rod-tab .rod-l1{text-align:left;position:sticky;left:0;background:var(--card);z-index:2;min-width:132px;padding-left:12px}
+.rod-tab thead th{position:sticky;top:0;background:var(--card);z-index:3}
+.rod-tab thead .rod-l1{z-index:4}
+.rod-dh{font:700 12px 'Archivo',sans-serif;color:var(--muted);min-width:34px;line-height:1.15}
+.rod-dh span{display:block;font-size:9.5px;text-transform:uppercase;letter-spacing:.4px;opacity:.75}
+.rod-dh.hoje{color:var(--primary)}
+.rod-c{padding:3px 2px}
+.rod-vz{width:30px;height:30px;border-radius:9px;border:1px dashed var(--border);background:transparent;
+  color:var(--muted);font:700 15px 'Archivo',sans-serif;line-height:1;cursor:pointer;opacity:.45}
+.rod-vz:hover{opacity:1;border-style:solid}
+.rod-t{position:relative;width:30px;height:30px;border-radius:9px;border:none;cursor:pointer;
+  color:#fff;font:800 11px 'Archivo',sans-serif;line-height:30px;padding:0}
+.rod-t.nao{opacity:.45;text-decoration:line-through}
+.rod-t i{position:absolute;right:-3px;bottom:-4px;font-style:normal;font-size:10px;font-weight:800;
+  background:var(--card);color:var(--text);border-radius:50%;width:14px;height:14px;line-height:14px}
+.rod-leg{display:flex;flex-wrap:wrap;gap:12px;margin-top:12px;font:600 12px 'Archivo',sans-serif;color:var(--muted)}
+.rod-lg{display:inline-flex;align-items:center;gap:6px}
+.rod-lg i{width:11px;height:11px;border-radius:4px;display:inline-block}
+/* fita de dias no celular */
+.rod-fita{display:flex;gap:7px;overflow-x:auto;padding:2px 2px 9px;-webkit-overflow-scrolling:touch}
+.rod-fd{flex:0 0 auto;width:52px;padding:7px 0 6px;border-radius:14px;border:1px solid var(--border);
+  background:var(--card-2);color:var(--text);cursor:pointer;text-align:center}
+.rod-fd span{display:block;font:700 9.5px 'Archivo',sans-serif;text-transform:uppercase;color:var(--muted);letter-spacing:.4px}
+.rod-fd b{display:block;font:800 17px 'Archivo',sans-serif;line-height:1.2}
+.rod-fd i{display:block;font-style:normal;font:700 10.5px 'Archivo',sans-serif;color:var(--primary)}
+.rod-fd i.vz{color:var(--muted);opacity:.5}
+.rod-fd.on{background:var(--primary);border-color:var(--primary)}
+.rod-fd.on span,.rod-fd.on b,.rod-fd.on i{color:#fff}
+.rod-fd.hoje{box-shadow:0 0 0 1px var(--primary) inset}
+
+.rod-lista{display:flex;flex-direction:column;gap:8px}
+.rod-li{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:13px 14px;
+  background:var(--card-2);border:1px solid var(--border);border-radius:16px;cursor:pointer;color:var(--text)}
+.rod-ln{flex:1;min-width:0;font:700 14.5px 'Archivo',sans-serif}
+.rod-p{display:inline-block;padding:3px 10px;border-radius:999px;font:700 12.5px 'Archivo',sans-serif;white-space:nowrap}
+/* conferência */
+.rod-al{display:flex;flex-direction:column;gap:8px;margin-bottom:14px}
+.rod-stit{font:800 15px 'Archivo',sans-serif;margin:16px 2px 9px}
+.rod-tc{background:var(--card-2);border:1px solid var(--border);border-radius:16px;padding:13px 14px}
+.rod-tch{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:9px;
+  font:700 13.5px 'Archivo',sans-serif}
+.rod-cqs{display:flex;flex-wrap:wrap;gap:6px}
+.rod-cq{font:600 12px 'Archivo',sans-serif;color:var(--muted);background:var(--card);
+  border:1px solid var(--border);border-radius:999px;padding:3px 9px}
+.rod-cq b{color:var(--text)}
+.rod-cq.vz b{color:var(--red)}
+.rod-meta{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:14px}
+.rod-meta input{width:68px;text-align:center;padding:8px;border-radius:10px;
+  border:1px solid var(--border);background:var(--card-2);color:var(--text);font:800 15px 'Archivo',sans-serif}
+.rod-tlin{display:flex;gap:10px;align-items:center;margin-bottom:9px}
+.rod-tlin .rod-tn{flex:1;min-width:0}
+/* tira fina de números na escala do celular */
+.rod-tira{display:flex;flex-wrap:wrap;gap:4px 14px;margin:0 2px 12px;
+  font:600 12.5px 'Archivo',sans-serif;color:var(--muted)}
+.rod-tira b{color:var(--text);font-weight:800}
+/* cabeçalho do dia */
+.rod-dtit{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:6px 2px 10px}
+.rod-dtit b{display:block;font:800 18px 'Archivo',sans-serif;text-transform:capitalize}
+.rod-dtit .mini{display:block;margin-top:1px}
+/* linha da loja no dia */
+.rod-li{gap:12px;padding:12px 13px;align-items:center}
+.rod-li.vazio{opacity:.72;border-style:dashed}
+.rod-li.furou{border-color:rgba(230,57,70,.4)}
+.rod-mais{width:38px;height:38px;flex:0 0 auto;border-radius:12px;border:1px dashed var(--border);
+  display:flex;align-items:center;justify-content:center;color:var(--muted);
+  font:700 19px 'Archivo',sans-serif;line-height:1}
+.rod-av{width:38px;height:38px;flex:0 0 auto;border-radius:12px;color:#fff;
+  display:flex;align-items:center;justify-content:center;font:800 13px 'Archivo',sans-serif}
+.rod-li-i{flex:1;min-width:0}
+.rod-tn2{display:block;font:700 12.5px 'Archivo',sans-serif;margin-top:1px}
+.rod-ok{width:44px;height:44px;flex:0 0 auto;border-radius:14px;border:1px solid var(--border);
+  background:var(--card);color:var(--green);font:800 19px 'Archivo',sans-serif;line-height:1;cursor:pointer}
+.rod-ok:active{background:var(--green);color:#fff;border-color:var(--green)}
+.rod-est{flex:0 0 auto;font:700 12.5px 'Archivo',sans-serif;padding:5px 10px;border-radius:999px;white-space:nowrap}
+.rod-est.sim{background:rgba(63,191,134,.14);color:var(--green)}
+.rod-est.nao{background:rgba(230,57,70,.14);color:var(--red)}
+
 .pz-mob{display:none}
 @media(max-width:760px){ .pz-desk{display:none} .pz-mob{display:block} }
 
@@ -1422,6 +1512,7 @@ main{min-width:0;overflow-x:clip}
         <button class="chip" data-a="mix" onclick="pzAba('mix')">Mix</button>
         <button class="chip" data-a="prod" onclick="pzAba('prod')">Comparar</button>
         <button class="chip" data-a="hist" onclick="pzAba('hist')">Histórico</button>
+        <button class="chip" data-a="rod" onclick="pzAba('rod')">Rodízio</button>
       </div>
       <div id="pz-corpo"><div class="empty">Lendo as lojas…</div></div>
     </div>
@@ -3714,7 +3805,7 @@ function relSemDados(ms){
 /* Guia do app: o mesmo texto do PDF, dentro do app (aba Guia do app). Gerado do mesmo conteúdo do PDF (guia/gerar.py +
    guia_html.py): mudou o guia, regera os dois e troca GUIA_HTML abaixo e o PDF (subindo o ?v=). */
 var GUIA_SECOES=[["g1", "Antes de começar"], ["g2", "A tela Hoje"], ["g3", "Carteira"], ["g4", "Registrar uma visita ou um contato"], ["g5", "Visitas e contatos"], ["g6", "Negociações"], ["g7", "Pedido de equipamento ou de manutenção"], ["g8", "Solicitações de preço, bonificação e outros pedidos"], ["g13", "Cliente no boleto e pedido de prazo"], ["g9", "Equipamentos nos clientes"], ["g10", "Fichas técnicas e catálogo"], ["g11", "Mapa de clientes (no computador)"], ["g14", "Cliente perdido"], ["g15", "Aba Super Pezzi (só o vendedor da rede)"], ["g12", "Boas práticas"]];
-var GUIA_HTML="<section class=\"gu-sec\" id=\"g1\"><h2>1. Antes de começar</h2><p>O App Comercial reúne num lugar só a sua carteira de clientes, os contatos e visitas, as negociações, os pedidos de equipamento e as solicitações de preço e bonificação. As vendas vêm do ERP todos os dias: você não precisa digitar faturamento, só registrar o seu trabalho com os clientes.</p><h3>Entrar no app</h3><ol><li>Abra o endereço <b>monte-castelo-ind.github.io/comercial</b> no navegador (Chrome no Android, Safari no iPhone).</li><li>Digite o seu e-mail e a senha. São os mesmos dos outros apps da Monte Castelo.</li><li>No seu celular, deixe marcado <b>Manter conectado</b>, para não precisar digitar a senha toda vez. Em computador ou celular de outra pessoa, desmarque.</li><li>No primeiro acesso, se o app disser que o acesso está aguardando liberação, avise o seu gerente: a liberação é feita pela diretoria.</li></ol><h3>Colocar o app na tela do celular</h3><ul><li><b>Android (Chrome):</b> com o app aberto, toque nos três pontinhos do canto de cima e em <b>Adicionar à tela inicial</b> (ou <b>Instalar app</b>).</li><li><b>iPhone (Safari):</b> toque no botão Compartilhar (quadrado com a seta) e em <b>Adicionar à Tela de Início</b>.</li><li>Depois disso, o app abre direto pelo ícone, como qualquer outro aplicativo.</li></ul><h3>Onde fica cada coisa</h3><p>No celular, a barra de baixo leva às telas principais: <b>Hoje</b>, <b>Carteira</b>, <b>Visitas</b>, <b>Negociações</b>, <b>Produtos</b> (fichas técnicas e catálogo) e <b>Pedidos</b> (as suas solicitações). No computador, as mesmas telas ficam no menu da esquerda, junto com algumas que só existem no computador, como o Mapa de clientes e as listas de pedidos de equipamento.</p><p>No topo da tela ficam a <b>busca</b> (procura cliente, negociação e produto de uma vez; no computador, também pelo atalho Ctrl K), o <b>olho</b>, que esconde os valores em R$ (útil para mostrar a tela ao cliente), e o botão de <b>claro/escuro</b>.</p><p>Este guia também fica dentro do app, para consultar a qualquer hora: no computador, na aba <b>Guia do app</b> do menu da esquerda; no celular, no ícone de <b>livro</b> no topo da tela.</p><div class=\"gu-dica\"><b>Dica:</b> o app recebe melhorias com frequência. Se alguma tela estiver diferente deste guia ou algo não funcionar, feche o app e abra de novo (no computador, aperte <b>Ctrl+Shift+R</b>). Assim você passa a usar a versão mais nova.</div></section><section class=\"gu-sec\" id=\"g2\"><h2>2. A tela Hoje</h2><p>É a primeira tela do dia. Ela mostra o que precisa da sua atenção, sem você ter que procurar.</p><ul><li><b>Registrar visita ou contato:</b> o botão grande do topo. É o que você mais vai usar (veja o capítulo 4).</li><li><b>Pedir algo:</b> abre uma solicitação nova (equipamento, preço, bonificação ou outro pedido).</li><li><b>Minha carteira:</b> leva direto para a lista dos seus clientes.</li><li><b>Meta do mês:</b> quanto você já vendeu, quanto falta, quanto precisa vender por dia de venda e, no ritmo de agora, em quanto você fecha o mês (verde: bate a meta; amarelo: perto; vermelho: longe). Aparece quando a diretoria cadastra a sua meta.</li><li><b>Para fazer hoje:</b> as pendências do dia, como contatos marcados para hoje ou atrasados, solicitações que esperam resposta e negociações com o próximo passo vencido. Toque numa delas para ir direto ao que precisa ser feito.</li><li><b>Agenda de contatos:</b> os contatos que você marcou para os próximos 7 dias.</li><li><b>Números da carteira:</b> contatos atrasados, clientes sem comprar, clientes que compraram menos, clientes sem próximo contato marcado, prospects em andamento e as suas solicitações em aberto.</li><li><b>Sem comprar há mais de 30 dias</b> e <b>Solicitações recentes</b>, logo abaixo.</li></ul></section><section class=\"gu-sec\" id=\"g3\"><h2>3. Carteira</h2><p>A carteira tem os clientes que são seus no ERP (pelo representante de cada cliente) e os prospects que você cadastrou. Se um cliente seu não aparece, ou aparece um que não é seu, fale com o seu gerente: a troca de carteira é feita pela diretoria.</p><h3>Os números do topo</h3><p>Acima da lista ficam o <b>faturamento</b> do período escolhido, quantos <b>clientes</b> aparecem na lista e, quando a diretoria cadastra o seu percentual, a sua <b>comissão</b> do período.</p><p>A comissão é a soma, cliente por cliente, do faturamento dele no período vezes o percentual dele. Por isso ela acompanha o que está na tela: trocou o mês ou usou um atalho, o número muda junto. Se algum cliente que comprou ainda está sem percentual cadastrado, aparece o aviso em amarelo (por exemplo, <i>3 sem</i>) — nesse caso a comissão mostrada está menor do que a real; fale com a diretoria. O botão do <b>olho</b>, no topo, esconde esse valor junto com os outros R$.</p><h3>Encontrar um cliente</h3><ul><li>Digite na <b>busca</b> o nome, a cidade ou a rota.</li><li>Use os filtros de <b>rota</b> e de <b>cidade</b>, e escolha a <b>ordem</b> da lista.</li><li>Toque nos <b>atalhos</b> para ver só um grupo de clientes (tabela abaixo). No celular, a fileira de atalhos desliza para o lado.</li></ul><div class=\"tscroll\"><table class=\"tb\"><tr><th>Atalho</th><th>Quem aparece</th></tr><tr><td>Contato atrasado/hoje</td><td>Clientes com o próximo contato marcado para hoje ou para uma data que já passou.</td></tr><tr><td>Sem comprar</td><td>Clientes que não compram há mais dias do que o limite combinado (o aviso de \"sem comprar\").</td></tr><tr><td>Comprou menos</td><td>Clientes que estão comprando menos do que costumavam.</td></tr><tr><td>Sem próximo contato</td><td>Clientes sem data marcada para o próximo contato.</td></tr><tr><td>Prospects</td><td>Clientes novos que ainda não compram (em negociação).</td></tr><tr><td>Sem vínculo ERP</td><td>Cadastros que ainda não foram ligados ao cliente do ERP (sem as vendas).</td></tr><tr><td>Crédito</td><td>Clientes com pedido de crédito no financeiro, com crédito aprovado ou com o pedido devolvido.</td></tr><tr><td>Inativos</td><td>Clientes marcados como inativos.</td></tr></table></div><h3>As marcas ao lado do nome</h3><ul><li><b>C vermelho</b> — o cliente tem equipamento nosso em comodato.</li><li><b>Crédito no financeiro</b>, <b>Crédito aprovado</b> ou <b>Crédito devolvido</b> — como está o pedido de crédito dele (seção 9).</li><li><b>Perdido</b> — cliente que deixamos de atender, com o motivo (seção 13).</li></ul><h3>Ver o que o cliente compra</h3><p>Na ficha, abaixo das compras dos últimos 90 dias, há dois botões:</p><ul><li><b>📋 Pedidos por lista</b> — cada pedido, dia a dia, um embaixo do outro.</li><li><b>▦ Produtos por data</b> — uma tabela com os produtos nas linhas e as datas nas colunas. Dá para ver <b>por dia</b> ou <b>por mês</b> (12 meses), trocar entre <b>R$</b> e <b>quantidade</b>, buscar um produto e ordenar clicando em qualquer cabeçalho. Serve para enxergar o que o cliente parou de comprar.</li></ul><h3>A ficha do cliente</h3><p>Toque no cliente para abrir a ficha. Nela estão:</p><ul><li><b>ERP:</b> a última compra e o faturamento do cliente.</li><li><b>Oportunidades:</b> produtos que o cliente ainda não compra e que muitos outros clientes compram. É uma boa pauta para a próxima visita.</li><li><b>Compras dos últimos 90 dias:</b> cada produto com quantidade, valor e o mês da última compra.</li><li><b>Contato:</b> pessoa de contato e telefone. Mantenha sempre atualizado.</li><li><b>Hoje compra de:</b> de quem o cliente compra hoje (os concorrentes). Preencha quando souber.</li><li><b>Equipamentos em comodato:</b> o que a Monte Castelo tem no cliente (veja o capítulo 9).</li><li><b>Próximo contato</b>, <b>Solicitações</b> e <b>Histórico de contatos</b>.</li></ul><p>No pé da ficha ficam os botões <b>Editar</b> (contato, telefone, situação, concorrente), <b>Solicitação</b> e <b>Registrar contato</b>.</p></section><section class=\"gu-sec\" id=\"g4\"><h2>4. Registrar uma visita ou um contato</h2><p>Todo contato com o cliente deve ser registrado: visita, ligação ou WhatsApp. É assim que a gerência acompanha a carteira e é assim que o app te lembra do próximo contato.</p><ol><li>Toque em <b>Registrar visita ou contato</b> (na tela Hoje) ou em <b>Registrar contato</b> (na ficha do cliente).</li><li>Escolha o <b>cliente</b> (se abriu pela ficha, ele já vem escolhido).</li><li>Em <b>Como foi o contato</b>, toque em <b>Visita</b>, <b>Ligação</b> ou <b>WhatsApp</b>.</li><li>Confira a <b>data do contato</b> e escolha o <b>resultado</b>.</li><li>Escreva <b>o que foi conversado</b>. É obrigatório: um resumo curto já basta.</li><li>Na visita, tire até <b>3 fotos</b> (gôndola, equipamento, exposição do produto).</li><li>Marque o <b>próximo contato</b> e, se quiser, um <b>lembrete</b> do que fazer nele.</li><li>Toque em <b>Salvar</b>.</li></ol><div class=\"gu-dica\"><b>Importante:</b> na visita, o app registra o lugar onde você está. Deixe a <b>localização</b> do celular ligada e, quando o navegador perguntar, toque em <b>Permitir</b>. A gerência vê se a visita foi feita no cliente.</div><div class=\"gu-dica\"><b>Sem sinal no cliente:</b> dá para registrar visitas e contatos <b>sem internet</b>. Aparece no topo o aviso \"Sem internet\" e, depois de salvar, \"1 registro esperando o sinal\". O registro fica guardado no celular e é enviado sozinho quando o sinal voltar; não precisa fazer nada. Só não feche o app de vez antes disso, e abra o app com internet pelo menos uma vez por dia, para ele trazer a carteira atualizada.</div><h3>Cliente novo (prospect)</h3><ol><li>Ao escolher o cliente, se ele ainda não compra da Monte Castelo, toque em <b>Cadastrar cliente novo</b>.</li><li>Preencha a <b>ficha de cadastro</b>: razão social, CNPJ, endereço, de quem compra hoje, preços, compra mensal, linhas de produto e atendimento.</li><li>O cliente entra na sua carteira como <b>prospect</b>. A ficha segue para o cadastro no ERP e, quando ele começar a comprar, passa a cliente.</li></ol></section><section class=\"gu-sec\" id=\"g5\"><h2>5. Visitas e contatos</h2><p>A tela <b>Visitas</b> mostra todos os seus contatos registrados.</p><ul><li>Escolha o <b>período</b> (por exemplo, últimos 30 dias) e o <b>tipo</b> de contato.</li><li>Em <b>Lista</b>, toque num contato para ver o que foi conversado e as fotos.</li><li>Em <b>Mapa</b>, cada visita aparece no lugar onde foi registrada, ligada ao endereço do cliente.</li></ul></section><section class=\"gu-sec\" id=\"g6\"><h2>6. Negociações</h2><p>Use uma negociação sempre que estiver trabalhando algo com o cliente que leva mais de uma conversa: uma condição de preço, um cliente novo, um equipamento ou o aumento do volume e do mix.</p><h3>Abrir uma negociação</h3><ol><li>Na tela <b>Negociações</b>, toque em <b>+</b> (ou em <b>Nova negociação</b>, no computador).</li><li>Escolha o <b>cliente</b> e o que está sendo negociado: <b>Preço / condição</b>, <b>Cliente novo</b>, <b>Equipamento</b> ou <b>Volume / mix</b>.</li><li>Escreva o <b>assunto</b>, o valor estimado por mês e o <b>próximo passo</b>, com a data.</li><li>Salve. A negociação começa na etapa <b>Aberta</b>.</li></ol><h3>Acompanhar</h3><ul><li>Mude a etapa conforme a conversa anda: <b>Aberta</b>, <b>Proposta enviada</b> e <b>Aguardando cliente</b>.</li><li>Mantenha sempre o <b>próximo passo</b> com data. Passou da data, a negociação aparece como atrasada na tela Hoje.</li><li>No fim, marque como <b>Ganha</b> ou <b>Perdida</b>. Na perdida, escolha o motivo: isso ajuda a empresa a entender onde perde clientes.</li></ul><h3>Acordo com benefício mensal</h3><p>Quando a negociação fecha com um benefício todo mês (meta com bonificação, ou um valor fixo), o acordo fica registrado na negociação e aparece na aba <b>Acordos</b>. Todo mês a gerência confere se o cliente bateu a meta e concede o benefício. Você acompanha ali o quanto o cliente já comprou no mês.</p></section><section class=\"gu-sec\" id=\"g7\"><h2>7. Pedido de equipamento ou de manutenção</h2><p>Entrega, recolha e troca de equipamento em comodato, e conserto no cliente, são pedidos feitos direto para a manutenção pelo app.</p><ol><li>Toque em <b>Pedir algo</b> (tela Hoje) ou em <b>Nova solicitação</b>. A opção <b>Equipamento / manutenção</b> já vem marcada.</li><li>Escolha o <b>cliente</b>.</li><li>Em <b>Tipo do pedido</b>, escolha <b>Remessa / retorno de equipamento</b> ou <b>Manutenção externa</b> (conserto no cliente).</li><li>Na remessa, escolha <b>O que vai ser feito</b>: <b>Remessa</b> (levar ao cliente), <b>Recolha</b> (buscar no cliente) ou <b>Troca</b>.</li><li>Informe os <b>equipamentos</b> e a quantidade (veja abaixo, no caso da recolha).</li><li>Em <b>Entrega</b>, escolha o <b>serviço</b> e a <b>data programada</b>, e preencha o que a manutenção precisa saber: <b>endereço de entrega</b> (só se for diferente do cadastro), <b>quem recebe</b>, <b>melhor horário</b> e <b>contato</b>. O que não couber nesses campos vai em <b>Mais alguma coisa?</b>.</li><li>Marque <b>É equipamento NOVO</b> só quando for equipamento que ainda não está no cliente nem na empresa: nesse caso o pedido vai antes para a <b>diretoria autorizar</b>, e só depois a manutenção separa.</li><li>Toque em <b>Enviar</b>. O pedido vai direto para a manutenção.</li></ol><h3>Recolha</h3><p>Na recolha não se digita o equipamento: aparece a lista do que <b>está no cliente</b>, pela planilha de comodato. Marque o que vai voltar; nos itens com quantidade (esteiras, latas), diga quantos voltam. Se o equipamento está no cliente e não aparece na lista, avise o seu gerente, porque a planilha precisa ser atualizada.</p><h3>Equipamento novo</h3><p>Na remessa, se o equipamento for <b>novo</b> (a empresa ainda vai comprar), marque a opção de equipamento novo. Esse pedido precisa da autorização da diretoria antes de ir para a manutenção.</p><h3>Acompanhar o pedido</h3><p>No celular, os seus pedidos aparecem em <b>Pedidos</b>. No computador, ficam nas listas <b>Remessa Comodato</b> e <b>Manutenção Externa</b>, com a situação de cada um: aberto, em separação, entregue ou cancelado. A ordem de atendimento (prioridade) é definida pela gerência.</p></section><section class=\"gu-sec\" id=\"g8\"><h2>8. Solicitações de preço, bonificação e outros pedidos</h2><p>Para pedir uma condição especial à gerência, use uma solicitação. Ela fica registrada, com a resposta e o andamento.</p><ol><li>Toque em <b>Pedir algo</b> ou em <b>Nova solicitação</b>.</li><li>Escolha o tipo: <b>Preço / desconto</b> (preço especial para um cliente), <b>Bonificação / troca</b> (produto sem custo ou troca), <b>Prazo / boleto</b> (pedir boleto a prazo ou aumentar o prazo de quem já tem — veja a seção 9), <b>Amostras</b> (produto para o cliente provar) ou <b>Outro pedido</b>.</li><li>Escolha o <b>cliente</b>, escreva o <b>assunto</b> numa linha e explique nos <b>detalhes</b> o pedido e o motivo.</li><li>Toque em <b>Enviar</b>.</li></ol><div class=\"tscroll\"><table class=\"tb\"><tr><th>Situação</th><th>O que quer dizer</th></tr><tr><td>Aberta</td><td>Enviada, esperando quem responde.</td></tr><tr><td>Em andamento</td><td>Alguém já está cuidando do pedido.</td></tr><tr><td>Aprovada / Recusada</td><td>A resposta foi dada; leia o comentário de quem respondeu.</td></tr><tr><td>Concluída</td><td>O pedido foi atendido.</td></tr><tr><td>Cancelada</td><td>Cancelada por você enquanto estava aberta.</td></tr></table></div><p>Enquanto a solicitação está aberta, você pode <b>acrescentar informação</b> ou <b>cancelar</b>. As respostas aparecem na tela <b>Pedidos</b>, na ficha do cliente e no \"Para fazer hoje\".</p></section><section class=\"gu-sec\" id=\"g13\"><h2>9. Cliente no boleto e pedido de prazo</h2><p>Cliente que vai pagar em <b>boleto a prazo</b> precisa de crédito aprovado pelo financeiro. Quem decide é a Simone; o app leva o pedido e traz a resposta de volta para você.</p><h3>Cliente novo que vai de boleto</h3><ol><li>No cadastro do cliente (ou na ficha de cadastro dentro de <b>Registrar contato</b>), vá no bloco <b>Pagamento</b>.</li><li>Em <b>Forma de pagamento</b>, escolha <b>Boleto a prazo</b>.</li><li>Preencha o <b>limite pedido</b> em reais e o <b>prazo pedido</b> em dias.</li><li>Salve. O cliente fica cadastrado normalmente e o pedido de crédito vai sozinho para o financeiro.</li></ol><h3>Cliente que já compra e quer prazo (ou mais prazo)</h3><ol><li>Toque em <b>Pedir algo</b> e escolha <b>Prazo / boleto</b>.</li><li>Escolha o cliente — tem que ser um cliente da carteira. Para cliente novo, use o cadastro acima.</li><li>Informe o <b>limite pedido</b>, o <b>prazo pedido</b> em dias e o <b>motivo</b>.</li><li>Toque em <b>Enviar</b>.</li></ol><h3>Como acompanhar</h3><p>A resposta aparece numa faixa no topo da ficha do cliente e numa etiqueta na lista da carteira. Use o atalho <b>Crédito</b> da carteira para ver todos de uma vez.</p><div class=\"tscroll\"><table class=\"tb\"><tr><th>O que aparece</th><th>O que quer dizer</th></tr><tr><td>Crédito no financeiro</td><td>O pedido foi enviado e está esperando a decisão.</td></tr><tr><td>Crédito aprovado</td><td>Liberado. A faixa mostra o <b>limite</b> e o <b>prazo</b> que o financeiro autorizou.</td></tr><tr><td>Crédito devolvido</td><td>Não foi liberado. A faixa mostra o motivo.</td></tr><tr><td>Crédito liberado</td><td>Aprovado e com o trâmite já concluído.</td></tr></table></div><p>Com o crédito aprovado, quem cuida do cadastro toca em <b>✓ Trâmite concluído</b> na ficha, para a equipe saber que o cliente já está pronto para comprar no boleto.</p><p class=\"mini\">Enquanto um pedido está esperando, salvar o cliente de novo não manda outro pedido.</p></section><section class=\"gu-sec\" id=\"g9\"><h2>10. Equipamentos nos clientes</h2><p>Na ficha de cada cliente aparecem os equipamentos da Monte Castelo que estão com ele (freezer, forno, armário, esteiras, latas), com o número de patrimônio e desde quando estão lá.</p><ul><li>Na visita, <b>confira</b> cada equipamento e marque <b>Conferido</b> ou <b>Não achei</b>.</li><li>Avalie se ele <b>fica</b> ou se deve ser <b>recolhido</b> (com o motivo: cliente comprando pouco, equipamento parado, cliente fechou…).</li><li>Para pedir a retirada, faça um pedido de <b>Recolha</b> (capítulo 7). No computador, a tela <b>Nos clientes</b> tem o botão <b>Pedir retirada</b>, que já abre o pedido com os equipamentos marcados.</li><li>Quando a manutenção recolhe, o equipamento sai da lista do cliente sozinho.</li></ul></section><section class=\"gu-sec\" id=\"g10\"><h2>11. Fichas técnicas e catálogo</h2><ul><li>Na tela <b>Produtos</b> ficam as <b>fichas técnicas</b>: foto, peso, código de barras, ingredientes, informação nutricional, modo de preparo e conservação de cada produto. Use a busca para achar pelo nome, pelo peso ou pelo código.</li><li><b>Compartilhar o catálogo</b> (botão no alto da mesma tela): envia o catálogo em PDF ao cliente. No celular, abre o \"Compartilhar\" do aparelho (WhatsApp, e-mail…); no computador, baixa o arquivo.</li></ul></section><section class=\"gu-sec\" id=\"g11\"><h2>12. Mapa de clientes (no computador)</h2><p>O <b>Mapa de clientes</b> mostra no mapa os seus clientes que compraram nos últimos 30, 60 ou 90 dias. Use para planejar as visitas por região. Toque num ponto para ver o cliente, a última compra e abrir a ficha. Ponto vazado quer dizer posição aproximada (centro da cidade).</p></section><section class=\"gu-sec\" id=\"g14\"><h2>13. Cliente perdido</h2><p>Quando um cliente deixa de comprar da gente, marque na ficha. É assim que a empresa enxerga quantos clientes abrimos e quantos perdemos no mês, e por quê.</p><ol><li>Abra a ficha do cliente e toque em <b>⊗ Perdido</b>.</li><li>Escolha o <b>motivo</b>: fechou, foi para o concorrente, preço, qualidade ou atendimento, inadimplência, sem giro, ou outro.</li><li>Informe <b>desde quando</b> e, se quiser, uma observação do que aconteceu.</li><li>Toque em <b>Marcar como perdido</b>.</li></ol><p>O cliente continua na carteira e no histórico, só ganha a etiqueta <b>Perdido</b> na lista. Se ele voltar a comprar, abra a ficha e toque em <b>↺ Reativar</b>.</p><p>Cliente de quem recolhemos <b>todos</b> os equipamentos entra sozinho na conta de perdidos, sem precisar marcar.</p></section><section class=\"gu-sec\" id=\"g15\"><h2>15. Aba Super Pezzi (só quem a diretoria libera)</h2><p>A rede Super Pezzi tem acompanhamento próprio, numa aba que só enxerga quem a diretoria liberar (o vendedor da rede, a gerência que acompanha e a própria diretoria). No computador ela fica no menu da esquerda; no celular, na barra de baixo, como <b>Pezzi</b>. As tabelas são largas, então no celular cada linha vira um <b>cartão</b>, com o nome em cima e os números embaixo: dá para ler rolando a tela, sem arrastar para o lado. São cinco abas:</p><ul><li><b>Lojas</b>: quanto cada loja comprou no mês, a variação sobre o mês passado, a última compra, quando foi a última contagem e quantos itens estão para acabar. Toque numa loja para ir ao estoque dela.</li><li><b>Estoque</b>: um cartão por produto, com a <b>foto grande</b>, o quanto repor logo abaixo do nome (com os botões − e +) e, no pé, quantos dias o estoque dura, o que tem na loja e o giro. Produto ainda não contado mostra o giro no lugar do pedido. Em <b>⤓ Sugestão de pedido</b> sai o texto pronto para copiar e mandar.</li><li><b>Mix</b>: o que vende, com a curva ABC, o que caiu e o que a loja parou de comprar. No alto fica o botão <b>🏬 lojas</b>: dá para ver <b>uma loja</b>, <b>algumas somadas</b> ou <b>a rede inteira</b>. Com uma loja só marcada, aparece também o que as outras lojas da rede levam e ela não.</li><li><b>Comparar</b>: escolha um produto e veja, lado a lado, quanto cada loja levou nos três últimos meses, a variação, o estoque da última contagem e quantos dias ele ainda dura. Serve para achar a loja que parou de pedir alguma coisa que as outras vendem bem.</li><li><b>Histórico</b>: as últimas oito contagens da loja, produto por produto, com a tendência de cada um (subindo, estável ou caindo) e as observações que você escreveu.</li></ul><h3>Mudar o quanto pedir</h3><p>O número que aparece no cartão é uma <b>sugestão</b>: giro por dia × dias de venda, menos o que está na loja. Você conhece a loja melhor que a conta, então pode mexer: toque em <b>−</b> ou <b>+</b> para andar de um em um, ou toque no próprio número e digite de uma vez. O que ficar ali é o que sai na <b>⬇ Sugestão de pedido</b>, e o peso embaixo acompanha. Mexeu, aparece um <b>↺ voltar ao sugerido</b> para desfazer. O ajuste vale enquanto o app está aberto: ele não fica guardado, então gere a sugestão de pedido antes de sair.</p><h3>Contar na loja, pelo celular</h3><p>Na aba <b>Estoque</b>, toque em <b>✓ Nova contagem</b>. Cada produto vira um cartão com um contador de <b>−</b> e <b>+</b>, como num carrinho de compras, e um botão <b>zerado</b> para o que acabou. O cartão fica com a borda verde assim que você anota, e no alto o contador e a barrinha mostram quanto falta (por exemplo, <i>12 de 30</i>). Dá para contar sem internet: a contagem sobe sozinha quando o sinal voltar. Antes de salvar, escreva uma observação se achar algo fora do lugar (produto vencido, gôndola sem espaço, promoção do concorrente).</p><h3>Tudo em pacote</h3><p>A rede compra em <b>pacote (pct)</b>, e é assim que a aba inteira conta: a compra do mês, o mix, a contagem na loja e a sugestão de pedido aparecem em pacotes, com o valor em R$ como linha menor embaixo. Do lado do nome do produto vem quanto pesa um pacote (<i>1 pct = 3,2 kg</i>), e abaixo das quantidades o peso correspondente — útil para falar em quilo com a loja. Como não existe meio pacote, <b>toda quantidade aparece inteira</b>; produto que gira menos de um pacote por dia aparece como <i>&lt;1</i>, para não virar zero. Esse peso vem do <b>cadastro de produtos do Produlog</b>; produto sem peso lá aparece só em pacote. A diretoria completa o que faltar em <b>⚙ Ajustes da rede</b>, no fim da tela.</p><h3>Quanto a loja vende por dia</h3><p>Com <b>duas contagens ou mais</b> do mesmo produto, o app mede a venda de verdade: o que estava na loja, mais o que a loja comprou no meio do caminho, menos o que sobrou. Esse número aparece como <b>medido na loja</b> e é o mais confiável. Enquanto só existe uma contagem, o app estima <b>pelas compras</b> do ERP. Por isso vale contar sempre os mesmos produtos, toda visita: a partir da segunda contagem a sugestão de pedido fica bem melhor.</p><p>A cor do campo “dura” avisa: <b>vermelho</b> é menos de 2 dias, <b>amarelo</b> menos de 4, <b>verde</b> o resto. A lista de produtos de cada loja é montada pela diretoria.</p><div class=\"gu-dica\"><b>Você não precisa entrar na aba para saber do risco:</b> quando alguma loja fica com item para menos de 2 dias, o aviso aparece na tela <b>Hoje</b>, em <b>Para fazer hoje</b> (por exemplo, <i>Cristal: 2 itens acabam em menos de 2 dias</i>). Toque nele para ir direto ao estoque daquela loja.</div></section><section class=\"gu-sec\" id=\"g12\"><h2>14. Boas práticas</h2><ul><li>Registre <b>todo</b> contato no mesmo dia, de preferência ainda no cliente.</li><li>Saia de cada contato com o <b>próximo contato marcado</b>. Cliente sem data marcada acaba esquecido.</li><li>Comece o dia pela tela <b>Hoje</b> e zere o <b>Para fazer hoje</b>.</li><li>Toda semana, olhe os atalhos <b>Sem comprar</b> e <b>Comprou menos</b> da carteira.</li><li>Mantenha <b>contato, telefone e concorrente</b> atualizados na ficha.</li><li>Pedido de equipamento e pedido de preço sempre pelo app, nunca só por mensagem: assim nada se perde.</li><li>Dúvida ou problema no app: fale com o seu gerente.</li></ul></section>";
+var GUIA_HTML="<section class=\"gu-sec\" id=\"g1\"><h2>1. Antes de começar</h2><p>O App Comercial reúne num lugar só a sua carteira de clientes, os contatos e visitas, as negociações, os pedidos de equipamento e as solicitações de preço e bonificação. As vendas vêm do ERP todos os dias: você não precisa digitar faturamento, só registrar o seu trabalho com os clientes.</p><h3>Entrar no app</h3><ol><li>Abra o endereço <b>monte-castelo-ind.github.io/comercial</b> no navegador (Chrome no Android, Safari no iPhone).</li><li>Digite o seu e-mail e a senha. São os mesmos dos outros apps da Monte Castelo.</li><li>No seu celular, deixe marcado <b>Manter conectado</b>, para não precisar digitar a senha toda vez. Em computador ou celular de outra pessoa, desmarque.</li><li>No primeiro acesso, se o app disser que o acesso está aguardando liberação, avise o seu gerente: a liberação é feita pela diretoria.</li></ol><h3>Colocar o app na tela do celular</h3><ul><li><b>Android (Chrome):</b> com o app aberto, toque nos três pontinhos do canto de cima e em <b>Adicionar à tela inicial</b> (ou <b>Instalar app</b>).</li><li><b>iPhone (Safari):</b> toque no botão Compartilhar (quadrado com a seta) e em <b>Adicionar à Tela de Início</b>.</li><li>Depois disso, o app abre direto pelo ícone, como qualquer outro aplicativo.</li></ul><h3>Onde fica cada coisa</h3><p>No celular, a barra de baixo leva às telas principais: <b>Hoje</b>, <b>Carteira</b>, <b>Visitas</b>, <b>Negociações</b>, <b>Produtos</b> (fichas técnicas e catálogo) e <b>Pedidos</b> (as suas solicitações). No computador, as mesmas telas ficam no menu da esquerda, junto com algumas que só existem no computador, como o Mapa de clientes e as listas de pedidos de equipamento.</p><p>No topo da tela ficam a <b>busca</b> (procura cliente, negociação e produto de uma vez; no computador, também pelo atalho Ctrl K), o <b>olho</b>, que esconde os valores em R$ (útil para mostrar a tela ao cliente), e o botão de <b>claro/escuro</b>.</p><p>Este guia também fica dentro do app, para consultar a qualquer hora: no computador, na aba <b>Guia do app</b> do menu da esquerda; no celular, no ícone de <b>livro</b> no topo da tela.</p><div class=\"gu-dica\"><b>Dica:</b> o app recebe melhorias com frequência. Se alguma tela estiver diferente deste guia ou algo não funcionar, feche o app e abra de novo (no computador, aperte <b>Ctrl+Shift+R</b>). Assim você passa a usar a versão mais nova.</div></section><section class=\"gu-sec\" id=\"g2\"><h2>2. A tela Hoje</h2><p>É a primeira tela do dia. Ela mostra o que precisa da sua atenção, sem você ter que procurar.</p><ul><li><b>Registrar visita ou contato:</b> o botão grande do topo. É o que você mais vai usar (veja o capítulo 4).</li><li><b>Pedir algo:</b> abre uma solicitação nova (equipamento, preço, bonificação ou outro pedido).</li><li><b>Minha carteira:</b> leva direto para a lista dos seus clientes.</li><li><b>Meta do mês:</b> quanto você já vendeu, quanto falta, quanto precisa vender por dia de venda e, no ritmo de agora, em quanto você fecha o mês (verde: bate a meta; amarelo: perto; vermelho: longe). Aparece quando a diretoria cadastra a sua meta.</li><li><b>Para fazer hoje:</b> as pendências do dia, como contatos marcados para hoje ou atrasados, solicitações que esperam resposta e negociações com o próximo passo vencido. Toque numa delas para ir direto ao que precisa ser feito.</li><li><b>Agenda de contatos:</b> os contatos que você marcou para os próximos 7 dias.</li><li><b>Números da carteira:</b> contatos atrasados, clientes sem comprar, clientes que compraram menos, clientes sem próximo contato marcado, prospects em andamento e as suas solicitações em aberto.</li><li><b>Sem comprar há mais de 30 dias</b> e <b>Solicitações recentes</b>, logo abaixo.</li></ul></section><section class=\"gu-sec\" id=\"g3\"><h2>3. Carteira</h2><p>A carteira tem os clientes que são seus no ERP (pelo representante de cada cliente) e os prospects que você cadastrou. Se um cliente seu não aparece, ou aparece um que não é seu, fale com o seu gerente: a troca de carteira é feita pela diretoria.</p><h3>Os números do topo</h3><p>Acima da lista ficam o <b>faturamento</b> do período escolhido, quantos <b>clientes</b> aparecem na lista e, quando a diretoria cadastra o seu percentual, a sua <b>comissão</b> do período.</p><p>A comissão é a soma, cliente por cliente, do faturamento dele no período vezes o percentual dele. Por isso ela acompanha o que está na tela: trocou o mês ou usou um atalho, o número muda junto. Se algum cliente que comprou ainda está sem percentual cadastrado, aparece o aviso em amarelo (por exemplo, <i>3 sem</i>) — nesse caso a comissão mostrada está menor do que a real; fale com a diretoria. O botão do <b>olho</b>, no topo, esconde esse valor junto com os outros R$.</p><h3>Encontrar um cliente</h3><ul><li>Digite na <b>busca</b> o nome, a cidade ou a rota.</li><li>Use os filtros de <b>rota</b> e de <b>cidade</b>, e escolha a <b>ordem</b> da lista.</li><li>Toque nos <b>atalhos</b> para ver só um grupo de clientes (tabela abaixo). No celular, a fileira de atalhos desliza para o lado.</li></ul><div class=\"tscroll\"><table class=\"tb\"><tr><th>Atalho</th><th>Quem aparece</th></tr><tr><td>Contato atrasado/hoje</td><td>Clientes com o próximo contato marcado para hoje ou para uma data que já passou.</td></tr><tr><td>Sem comprar</td><td>Clientes que não compram há mais dias do que o limite combinado (o aviso de \"sem comprar\").</td></tr><tr><td>Comprou menos</td><td>Clientes que estão comprando menos do que costumavam.</td></tr><tr><td>Sem próximo contato</td><td>Clientes sem data marcada para o próximo contato.</td></tr><tr><td>Prospects</td><td>Clientes novos que ainda não compram (em negociação).</td></tr><tr><td>Sem vínculo ERP</td><td>Cadastros que ainda não foram ligados ao cliente do ERP (sem as vendas).</td></tr><tr><td>Crédito</td><td>Clientes com pedido de crédito no financeiro, com crédito aprovado ou com o pedido devolvido.</td></tr><tr><td>Inativos</td><td>Clientes marcados como inativos.</td></tr></table></div><h3>As marcas ao lado do nome</h3><ul><li><b>C vermelho</b> — o cliente tem equipamento nosso em comodato.</li><li><b>Crédito no financeiro</b>, <b>Crédito aprovado</b> ou <b>Crédito devolvido</b> — como está o pedido de crédito dele (seção 9).</li><li><b>Perdido</b> — cliente que deixamos de atender, com o motivo (seção 13).</li></ul><h3>Ver o que o cliente compra</h3><p>Na ficha, abaixo das compras dos últimos 90 dias, há dois botões:</p><ul><li><b>📋 Pedidos por lista</b> — cada pedido, dia a dia, um embaixo do outro.</li><li><b>▦ Produtos por data</b> — uma tabela com os produtos nas linhas e as datas nas colunas. Dá para ver <b>por dia</b> ou <b>por mês</b> (12 meses), trocar entre <b>R$</b> e <b>quantidade</b>, buscar um produto e ordenar clicando em qualquer cabeçalho. Serve para enxergar o que o cliente parou de comprar.</li></ul><h3>A ficha do cliente</h3><p>Toque no cliente para abrir a ficha. Nela estão:</p><ul><li><b>ERP:</b> a última compra e o faturamento do cliente. No celular, o cartão do topo mostra o faturamento do mês e, embaixo, as barrinhas dos últimos 12 meses: <b>toque numa barra</b> para ver quanto o cliente faturou naquele mês e quanto variou sobre o mês anterior. Toque de novo na mesma barra para voltar ao mês atual.</li><li><b>Oportunidades:</b> produtos que o cliente ainda não compra e que muitos outros clientes compram. É uma boa pauta para a próxima visita.</li><li><b>Compras dos últimos 90 dias:</b> cada produto com quantidade, valor e o mês da última compra.</li><li><b>Contato:</b> pessoa de contato e telefone. Mantenha sempre atualizado.</li><li><b>Hoje compra de:</b> de quem o cliente compra hoje (os concorrentes). Preencha quando souber.</li><li><b>Equipamentos em comodato:</b> o que a Monte Castelo tem no cliente (veja o capítulo 9).</li><li><b>Próximo contato</b>, <b>Solicitações</b> e <b>Histórico de contatos</b>.</li><li><b>Carteira de</b> — de quem é o cliente, logo abaixo do nome, no alto da ficha. Só aparece para quem acompanha mais de uma carteira (gerência e diretoria).</li></ul><p>No pé da ficha ficam os botões <b>Editar</b> (contato, telefone, situação, concorrente), <b>Solicitação</b> e <b>Registrar contato</b>. Para a diretoria, o <b>Editar</b> traz ainda o bloco <b>Carteira</b>, com o vendedor responsável e o percentual de comissão do cliente.</p></section><section class=\"gu-sec\" id=\"g4\"><h2>4. Registrar uma visita ou um contato</h2><p>Todo contato com o cliente deve ser registrado: visita, ligação ou WhatsApp. É assim que a gerência acompanha a carteira e é assim que o app te lembra do próximo contato.</p><ol><li>Toque em <b>Registrar visita ou contato</b> (na tela Hoje) ou em <b>Registrar contato</b> (na ficha do cliente).</li><li>Escolha o <b>cliente</b> (se abriu pela ficha, ele já vem escolhido).</li><li>Em <b>Como foi o contato</b>, toque em <b>Visita</b>, <b>Ligação</b> ou <b>WhatsApp</b>.</li><li>Confira a <b>data do contato</b> e escolha o <b>resultado</b>.</li><li>Escreva <b>o que foi conversado</b>. É obrigatório: um resumo curto já basta.</li><li>Na visita, tire até <b>3 fotos</b> (gôndola, equipamento, exposição do produto).</li><li>Marque o <b>próximo contato</b> e, se quiser, um <b>lembrete</b> do que fazer nele.</li><li>Toque em <b>Salvar</b>.</li></ol><div class=\"gu-dica\"><b>Importante:</b> na visita, o app registra o lugar onde você está. Deixe a <b>localização</b> do celular ligada e, quando o navegador perguntar, toque em <b>Permitir</b>. A gerência vê se a visita foi feita no cliente.</div><div class=\"gu-dica\"><b>Sem sinal no cliente:</b> dá para registrar visitas e contatos <b>sem internet</b>. Aparece no topo o aviso \"Sem internet\" e, depois de salvar, \"1 registro esperando o sinal\". O registro fica guardado no celular e é enviado sozinho quando o sinal voltar; não precisa fazer nada. Só não feche o app de vez antes disso, e abra o app com internet pelo menos uma vez por dia, para ele trazer a carteira atualizada.</div><h3>Cliente novo (prospect)</h3><ol><li>Ao escolher o cliente, se ele ainda não compra da Monte Castelo, toque em <b>Cadastrar cliente novo</b>.</li><li>Preencha a <b>ficha de cadastro</b>: razão social, CNPJ, endereço, de quem compra hoje, preços, compra mensal, linhas de produto e atendimento.</li><li>O cliente entra na sua carteira como <b>prospect</b>. A ficha segue para o cadastro no ERP e, quando ele começar a comprar, passa a cliente.</li></ol></section><section class=\"gu-sec\" id=\"g5\"><h2>5. Visitas e contatos</h2><p>A tela <b>Visitas</b> mostra todos os seus contatos registrados.</p><ul><li>Escolha o <b>período</b> (por exemplo, últimos 30 dias) e o <b>tipo</b> de contato.</li><li>Em <b>Lista</b>, toque num contato para ver o que foi conversado e as fotos.</li><li>Em <b>Mapa</b>, cada visita aparece no lugar onde foi registrada, ligada ao endereço do cliente.</li></ul></section><section class=\"gu-sec\" id=\"g6\"><h2>6. Negociações</h2><p>Use uma negociação sempre que estiver trabalhando algo com o cliente que leva mais de uma conversa: uma condição de preço, um cliente novo, um equipamento ou o aumento do volume e do mix.</p><h3>Abrir uma negociação</h3><ol><li>Na tela <b>Negociações</b>, toque em <b>+</b> (ou em <b>Nova negociação</b>, no computador).</li><li>Escolha o <b>cliente</b> e o que está sendo negociado: <b>Preço / condição</b>, <b>Cliente novo</b>, <b>Equipamento</b> ou <b>Volume / mix</b>.</li><li>Escreva o <b>assunto</b>, o valor estimado por mês e o <b>próximo passo</b>, com a data.</li><li>Salve. A negociação começa na etapa <b>Aberta</b>.</li></ol><h3>Acompanhar</h3><ul><li>Mude a etapa conforme a conversa anda: <b>Aberta</b>, <b>Proposta enviada</b> e <b>Aguardando cliente</b>.</li><li>Mantenha sempre o <b>próximo passo</b> com data. Passou da data, a negociação aparece como atrasada na tela Hoje.</li><li>No fim, marque como <b>Ganha</b> ou <b>Perdida</b>. Na perdida, escolha o motivo: isso ajuda a empresa a entender onde perde clientes.</li></ul><h3>Acordo com benefício mensal</h3><p>Quando a negociação fecha com um benefício todo mês (meta com bonificação, ou um valor fixo), o acordo fica registrado na negociação e aparece na aba <b>Acordos</b>. Todo mês a gerência confere se o cliente bateu a meta e concede o benefício. Você acompanha ali o quanto o cliente já comprou no mês.</p></section><section class=\"gu-sec\" id=\"g7\"><h2>7. Pedido de equipamento ou de manutenção</h2><p>Entrega, recolha e troca de equipamento em comodato, e conserto no cliente, são pedidos feitos direto para a manutenção pelo app.</p><ol><li>Toque em <b>Pedir algo</b> (tela Hoje) ou em <b>Nova solicitação</b>. A opção <b>Equipamento / manutenção</b> já vem marcada.</li><li>Escolha o <b>cliente</b>.</li><li>Em <b>Tipo do pedido</b>, escolha <b>Remessa / retorno de equipamento</b> ou <b>Manutenção externa</b> (conserto no cliente).</li><li>Na remessa, escolha <b>O que vai ser feito</b>: <b>Remessa</b> (levar ao cliente), <b>Recolha</b> (buscar no cliente) ou <b>Troca</b>.</li><li>Informe os <b>equipamentos</b> e a quantidade (veja abaixo, no caso da recolha).</li><li>Em <b>Entrega</b>, escolha o <b>serviço</b> e a <b>data programada</b>, e preencha o que a manutenção precisa saber: <b>endereço de entrega</b> (só se for diferente do cadastro), <b>quem recebe</b>, <b>melhor horário</b> e <b>contato</b>. O que não couber nesses campos vai em <b>Mais alguma coisa?</b>.</li><li>Marque <b>É equipamento NOVO</b> só quando for equipamento que ainda não está no cliente nem na empresa: nesse caso o pedido vai antes para a <b>diretoria autorizar</b>, e só depois a manutenção separa.</li><li>Toque em <b>Enviar</b>. O pedido vai direto para a manutenção.</li></ol><h3>Recolha</h3><p>Na recolha não se digita o equipamento: aparece a lista do que <b>está no cliente</b>, pela planilha de comodato. Marque o que vai voltar; nos itens com quantidade (esteiras, latas), diga quantos voltam. Se o equipamento está no cliente e não aparece na lista, avise o seu gerente, porque a planilha precisa ser atualizada.</p><h3>Equipamento novo</h3><p>Na remessa, se o equipamento for <b>novo</b> (a empresa ainda vai comprar), marque a opção de equipamento novo. Esse pedido precisa da autorização da diretoria antes de ir para a manutenção.</p><h3>Acompanhar o pedido</h3><p>No celular, os seus pedidos aparecem em <b>Pedidos</b>. No computador, ficam nas listas <b>Remessa Comodato</b> e <b>Manutenção Externa</b>, com a situação de cada um: aberto, em separação, entregue ou cancelado. A ordem de atendimento (prioridade) é definida pela gerência.</p></section><section class=\"gu-sec\" id=\"g8\"><h2>8. Solicitações de preço, bonificação e outros pedidos</h2><p>Para pedir uma condição especial à gerência, use uma solicitação. Ela fica registrada, com a resposta e o andamento.</p><ol><li>Toque em <b>Pedir algo</b> ou em <b>Nova solicitação</b>.</li><li>Escolha o tipo: <b>Preço / desconto</b> (preço especial para um cliente), <b>Bonificação / troca</b> (produto sem custo ou troca), <b>Prazo / boleto</b> (pedir boleto a prazo ou aumentar o prazo de quem já tem — veja a seção 9), <b>Amostras</b> (produto para o cliente provar) ou <b>Outro pedido</b>.</li><li>Escolha o <b>cliente</b>, escreva o <b>assunto</b> numa linha e explique nos <b>detalhes</b> o pedido e o motivo.</li><li>Toque em <b>Enviar</b>.</li></ol><div class=\"tscroll\"><table class=\"tb\"><tr><th>Situação</th><th>O que quer dizer</th></tr><tr><td>Aberta</td><td>Enviada, esperando quem responde.</td></tr><tr><td>Em andamento</td><td>Alguém já está cuidando do pedido.</td></tr><tr><td>Aprovada / Recusada</td><td>A resposta foi dada; leia o comentário de quem respondeu.</td></tr><tr><td>Concluída</td><td>O pedido foi atendido.</td></tr><tr><td>Cancelada</td><td>Cancelada por você enquanto estava aberta.</td></tr></table></div><p>Enquanto a solicitação está aberta, você pode <b>acrescentar informação</b> ou <b>cancelar</b>. As respostas aparecem na tela <b>Pedidos</b>, na ficha do cliente e no \"Para fazer hoje\".</p></section><section class=\"gu-sec\" id=\"g13\"><h2>9. Cliente no boleto e pedido de prazo</h2><p>Cliente que vai pagar em <b>boleto a prazo</b> precisa de crédito aprovado pelo financeiro. Quem decide é a Simone; o app leva o pedido e traz a resposta de volta para você.</p><h3>Cliente novo que vai de boleto</h3><ol><li>No cadastro do cliente (ou na ficha de cadastro dentro de <b>Registrar contato</b>), vá no bloco <b>Pagamento</b>.</li><li>Em <b>Forma de pagamento</b>, escolha <b>Boleto a prazo</b>.</li><li>Preencha o <b>limite pedido</b> em reais e o <b>prazo pedido</b> em dias.</li><li>Salve. O cliente fica cadastrado normalmente e o pedido de crédito vai sozinho para o financeiro.</li></ol><h3>Cliente que já compra e quer prazo (ou mais prazo)</h3><ol><li>Toque em <b>Pedir algo</b> e escolha <b>Prazo / boleto</b>.</li><li>Escolha o cliente — tem que ser um cliente da carteira. Para cliente novo, use o cadastro acima.</li><li>Informe o <b>limite pedido</b>, o <b>prazo pedido</b> em dias e o <b>motivo</b>.</li><li>Toque em <b>Enviar</b>.</li></ol><h3>Como acompanhar</h3><p>A resposta aparece numa faixa no topo da ficha do cliente e numa etiqueta na lista da carteira. Use o atalho <b>Crédito</b> da carteira para ver todos de uma vez.</p><div class=\"tscroll\"><table class=\"tb\"><tr><th>O que aparece</th><th>O que quer dizer</th></tr><tr><td>Crédito no financeiro</td><td>O pedido foi enviado e está esperando a decisão.</td></tr><tr><td>Crédito aprovado</td><td>Liberado. A faixa mostra o <b>limite</b> e o <b>prazo</b> que o financeiro autorizou.</td></tr><tr><td>Crédito devolvido</td><td>Não foi liberado. A faixa mostra o motivo.</td></tr><tr><td>Crédito liberado</td><td>Aprovado e com o trâmite já concluído.</td></tr></table></div><p>Com o crédito aprovado, quem cuida do cadastro toca em <b>✓ Trâmite concluído</b> na ficha, para a equipe saber que o cliente já está pronto para comprar no boleto.</p><p class=\"mini\">Enquanto um pedido está esperando, salvar o cliente de novo não manda outro pedido.</p></section><section class=\"gu-sec\" id=\"g9\"><h2>10. Equipamentos nos clientes</h2><p>Na ficha de cada cliente aparecem os equipamentos da Monte Castelo que estão com ele (freezer, forno, armário, esteiras, latas), com o número de patrimônio e desde quando estão lá.</p><ul><li>Na visita, <b>confira</b> cada equipamento e marque <b>Conferido</b> ou <b>Não achei</b>.</li><li>Avalie se ele <b>fica</b> ou se deve ser <b>recolhido</b> (com o motivo: cliente comprando pouco, equipamento parado, cliente fechou…).</li><li>Para pedir a retirada, faça um pedido de <b>Recolha</b> (capítulo 7). No computador, a tela <b>Nos clientes</b> tem o botão <b>Pedir retirada</b>, que já abre o pedido com os equipamentos marcados.</li><li>Quando a manutenção recolhe, o equipamento sai da lista do cliente sozinho.</li></ul></section><section class=\"gu-sec\" id=\"g10\"><h2>11. Fichas técnicas e catálogo</h2><ul><li>Na tela <b>Produtos</b> ficam as <b>fichas técnicas</b>: foto, peso, código de barras, ingredientes, informação nutricional, modo de preparo e conservação de cada produto. Use a busca para achar pelo nome, pelo peso ou pelo código.</li><li><b>Compartilhar o catálogo</b> (botão no alto da mesma tela): envia o catálogo em PDF ao cliente. No celular, abre o \"Compartilhar\" do aparelho (WhatsApp, e-mail…); no computador, baixa o arquivo.</li></ul></section><section class=\"gu-sec\" id=\"g11\"><h2>12. Mapa de clientes (no computador)</h2><p>O <b>Mapa de clientes</b> mostra no mapa os seus clientes que compraram nos últimos 30, 60 ou 90 dias. Use para planejar as visitas por região. Toque num ponto para ver o cliente, a última compra e abrir a ficha. Ponto vazado quer dizer posição aproximada (centro da cidade).</p></section><section class=\"gu-sec\" id=\"g14\"><h2>13. Cliente perdido</h2><p>Quando um cliente deixa de comprar da gente, marque na ficha. É assim que a empresa enxerga quantos clientes abrimos e quantos perdemos no mês, e por quê.</p><ol><li>Abra a ficha do cliente e toque em <b>⊗ Perdido</b>.</li><li>Escolha o <b>motivo</b>: fechou, foi para o concorrente, preço, qualidade ou atendimento, inadimplência, sem giro, ou outro.</li><li>Informe <b>desde quando</b> e, se quiser, uma observação do que aconteceu.</li><li>Toque em <b>Marcar como perdido</b>.</li></ol><p>O cliente continua na carteira e no histórico, só ganha a etiqueta <b>Perdido</b> na lista. Se ele voltar a comprar, abra a ficha e toque em <b>↺ Reativar</b>.</p><p>Cliente de quem recolhemos <b>todos</b> os equipamentos entra sozinho na conta de perdidos, sem precisar marcar.</p></section><section class=\"gu-sec\" id=\"g15\"><h2>15. Aba Super Pezzi (só quem a diretoria libera)</h2><p>A rede Super Pezzi tem acompanhamento próprio, numa aba que só enxerga quem a diretoria liberar (o vendedor da rede, a gerência que acompanha e a própria diretoria). No computador ela fica no menu da esquerda; no celular, na barra de baixo, como <b>Pezzi</b>. As tabelas são largas, então no celular cada linha vira um <b>cartão</b>, com o nome em cima e os números embaixo: dá para ler rolando a tela, sem arrastar para o lado. São cinco abas:</p><ul><li><b>Lojas</b>: quanto cada loja comprou no mês, a variação sobre o mês passado, a última compra, quando foi a última contagem e quantos itens estão para acabar. Toque numa loja para ir ao estoque dela.</li><li><b>Estoque</b>: um cartão por produto, com a <b>foto grande</b>, o quanto repor logo abaixo do nome (com os botões − e +) e, no pé, quantos dias o estoque dura, o que tem na loja e o giro. Produto ainda não contado mostra o giro no lugar do pedido. Em <b>⤓ Sugestão de pedido</b> sai o texto pronto para copiar e mandar.</li><li><b>Mix</b>: o que vende, com a curva ABC, o que caiu e o que a loja parou de comprar. No alto fica o botão <b>🏬 lojas</b>: dá para ver <b>uma loja</b>, <b>algumas somadas</b> ou <b>a rede inteira</b>. Com uma loja só marcada, aparece também o que as outras lojas da rede levam e ela não.</li><li><b>Comparar</b>: escolha um produto e veja, lado a lado, quanto cada loja levou nos três últimos meses, a variação, o estoque da última contagem e quantos dias ele ainda dura. Serve para achar a loja que parou de pedir alguma coisa que as outras vendem bem.</li><li><b>Histórico</b>: as últimas oito contagens da loja, produto por produto, com a tendência de cada um (subindo, estável ou caindo) e as observações que você escreveu.</li><li><b>Rodízio</b>: a escala dos técnicos de panificação nas lojas e a conferência do mês (abaixo).</li></ul><h3>Mudar o quanto pedir</h3><p>O número que aparece no cartão é uma <b>sugestão</b>: giro por dia × dias de venda, menos o que está na loja. Você conhece a loja melhor que a conta, então pode mexer: toque em <b>−</b> ou <b>+</b> para andar de um em um, ou toque no próprio número e digite de uma vez. O que ficar ali é o que sai na <b>⬇ Sugestão de pedido</b>, e o peso embaixo acompanha. Mexeu, aparece um <b>↺ voltar ao sugerido</b> para desfazer. O ajuste vale enquanto o app está aberto: ele não fica guardado, então gere a sugestão de pedido antes de sair.</p><h3>Contar na loja, pelo celular</h3><p>Na aba <b>Estoque</b>, toque em <b>✓ Nova contagem</b>. Cada produto vira um cartão com um contador de <b>−</b> e <b>+</b>, como num carrinho de compras, e um botão <b>zerado</b> para o que acabou. O cartão fica com a borda verde assim que você anota, e no alto o contador e a barrinha mostram quanto falta (por exemplo, <i>12 de 30</i>). Dá para contar sem internet: a contagem sobe sozinha quando o sinal voltar. Antes de salvar, escreva uma observação se achar algo fora do lugar (produto vencido, gôndola sem espaço, promoção do concorrente).</p><h3>Rodízio dos técnicos de panificação</h3><p>Os técnicos giram pelas lojas da rede ao longo dos dias úteis. A aba <b>Rodízio</b> serve para montar a escala do mês e, depois, confirmar o que de fato aconteceu. Marca quem já enxerga a aba Pezzi; o cadastro dos técnicos é da diretoria.</p><ul><li><b>Escala no computador.</b> Uma grade: as lojas nas linhas, os dias úteis nas colunas. Cada técnico tem a sua cor. Clique num quadradinho para escolher quem vai.</li><li><b>Escala no celular.</b> Escolha o dia na fileira de cima — o número embaixo de cada dia diz quantas lojas já estão marcadas — e veja as lojas daquele dia, uma por linha. Toque na loja para escolher o técnico; o botão <b>Hoje</b> volta para o dia de hoje.</li><li><b>Confirmar.</b> Na linha da loja, o botão <b>✓</b> confirma na hora que o técnico foi, sem abrir nada. Para dizer que <b>não foi</b>, trocar o técnico, escrever uma observação ou apagar a marca, toque na linha e use a janela. Enquanto ninguém confirma, a visita conta como <i>só planejado</i>.</li><li><b>Conferência.</b> Mostra a tabela técnico × loja do mês e avisa o que saiu do combinado: técnico que ainda não passou por alguma loja, loja abaixo da meta de visitas, técnico concentrado sempre na mesma loja e dia útil sem ninguém em campo. A diretoria define, no pé da tela, quantas visitas cada loja deve receber por mês.</li><li><b>⤓ Excel.</b> Baixa o mês em duas abas: visita por visita e a tabela técnico × loja. No celular, o Excel e o cadastro de técnicos ficam no botão <b>⋯</b>, ao lado das abas.</li></ul><p>No mês que ainda está correndo, a conferência conta só até hoje: dia útil que ainda não chegou não aparece como falha, e os avisos dizem <i>ainda não passou</i>. O mês fechado é cobrado inteiro. Dias úteis aqui são de segunda a sexta.</p><h3>Tudo em pacote</h3><p>A rede compra em <b>pacote (pct)</b>, e é assim que a aba inteira conta: a compra do mês, o mix, a contagem na loja e a sugestão de pedido aparecem em pacotes, com o valor em R$ como linha menor embaixo. Do lado do nome do produto vem quanto pesa um pacote (<i>1 pct = 3,2 kg</i>), e abaixo das quantidades o peso correspondente — útil para falar em quilo com a loja. Como não existe meio pacote, <b>toda quantidade aparece inteira</b>; produto que gira menos de um pacote por dia aparece como <i>&lt;1</i>, para não virar zero. Esse peso vem do <b>cadastro de produtos do Produlog</b>; produto sem peso lá aparece só em pacote. A diretoria completa o que faltar em <b>⚙ Ajustes da rede</b>, no fim da tela.</p><h3>Quanto a loja vende por dia</h3><p>Com <b>duas contagens ou mais</b> do mesmo produto, o app mede a venda de verdade: o que estava na loja, mais o que a loja comprou no meio do caminho, menos o que sobrou. Esse número aparece como <b>medido na loja</b> e é o mais confiável. Enquanto só existe uma contagem, o app estima <b>pelas compras</b> do ERP. Por isso vale contar sempre os mesmos produtos, toda visita: a partir da segunda contagem a sugestão de pedido fica bem melhor.</p><p>A cor do campo “dura” avisa: <b>vermelho</b> é menos de 2 dias, <b>amarelo</b> menos de 4, <b>verde</b> o resto. A lista de produtos de cada loja é montada pela diretoria.</p><div class=\"gu-dica\"><b>Você não precisa entrar na aba para saber do risco:</b> quando alguma loja fica com item para menos de 2 dias, o aviso aparece na tela <b>Hoje</b>, em <b>Para fazer hoje</b> (por exemplo, <i>Cristal: 2 itens acabam em menos de 2 dias</i>). Toque nele para ir direto ao estoque daquela loja.</div></section><section class=\"gu-sec\" id=\"g12\"><h2>14. Boas práticas</h2><ul><li>Registre <b>todo</b> contato no mesmo dia, de preferência ainda no cliente.</li><li>Saia de cada contato com o <b>próximo contato marcado</b>. Cliente sem data marcada acaba esquecido.</li><li>Comece o dia pela tela <b>Hoje</b> e zere o <b>Para fazer hoje</b>.</li><li>Toda semana, olhe os atalhos <b>Sem comprar</b> e <b>Comprou menos</b> da carteira.</li><li>Mantenha <b>contato, telefone e concorrente</b> atualizados na ficha.</li><li>Pedido de equipamento e pedido de preço sempre pelo app, nunca só por mensagem: assim nada se perde.</li><li>Dúvida ou problema no app: fale com o seu gerente.</li></ul></section>";
 function renderGuia(){
   var txt=$('gu-txt'); if(!txt) return;
   if(!txt.getAttribute('data-ok')){
@@ -5642,8 +5733,35 @@ function cliBarras(f, ms){
   if(!f || !ms.length) return '';
   var max=0; ms.forEach(function(m){ if((f[m]||0)>max) max=f[m]||0; });
   if(!max) return '';
+  /* cada barra é um botão da altura toda da coluna: no celular ninguém acerta
+     uma barrinha de 3px, e não existe passar o mouse para ler o título. */
   return '<div class="cl-bars">'+ms.map(function(m,i){
-    return '<i class="'+(i===ms.length-1?'on':'')+'" style="height:'+Math.max(3, Math.round((f[m]||0)/max*100))+'%" title="'+esc(nomeMes(m))+'"></i>'; }).join('')+'</div>';
+    var v=f[m]||0, p=(i>0?(f[ms[i-1]]||0):'');
+    return '<button type="button" class="cl-b'+(i===ms.length-1?' on':'')+'" data-m="'+m+'" data-v="'+v+'"'
+      +' data-p="'+p+'" onclick="cliBar(this)" title="'+esc(nomeMes(m))+'" aria-label="'+esc(nomeMes(m))+'">'
+      +'<i style="height:'+Math.max(3, Math.round(v/max*100))+'%"></i></button>'; }).join('')+'</div>';
+}
+/* o que o cartão mostrava antes de a pessoa tocar numa barra */
+var CLB={ tit:'', val:'', sub:'', m:'' };
+function mesAntes(ym){ var p=String(ym).split('-'), d=new Date(+p[0], +p[1]-2, 1);
+  return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'); }
+function cliBar(el){
+  var box=el.parentNode, t=$('cl-fat-tit'), v=$('cl-fat'), sb=$('cl-fat-sub');
+  var voltar=el.classList.contains('sel');
+  Array.prototype.forEach.call(box.children, function(b){ b.classList.remove('sel'); });
+  box.classList.toggle('tem-sel', !voltar);
+  if(voltar){
+    if(t) t.textContent=CLB.tit; if(v) v.innerHTML=CLB.val; if(sb) sb.innerHTML=CLB.sub;
+    return;
+  }
+  el.classList.add('sel');
+  var m=el.getAttribute('data-m'), val=+el.getAttribute('data-v')||0;
+  var ap=el.getAttribute('data-p'), ant=(ap==='' || ap==null)?null:+ap;
+  var dif=(ant>0 && val>0) ? Math.round((val-ant)/ant*100) : null;
+  if(t) t.textContent='Faturamento de '+nomeMes(m);
+  if(v) v.innerHTML=(val?fmtRS0(val):'não comprou');
+  if(sb) sb.innerHTML=(dif!=null?(dif>=0?'▲ ':'▼ ')+Math.abs(dif)+'% sobre '+esc(nomeMes(mesAntes(m)))+' · ':'')
+    +'toque de novo para voltar a '+esc(nomeMes(CLB.m||m));
 }
 function cliLin(ico, cor, lab, val, fn, id){
   return '<button class="cl-lin" onclick="'+fn+'"><span class="cl-ico" style="background:'+cor+'22;color:'+cor+'">'+ico+'</span>'
@@ -5663,14 +5781,21 @@ function fichaCel(c){
     +'<div style="flex:1;min-width:0"><div class="cl-nome">'+esc(c.nome||'—')+'</div>'
     +'<div class="cl-desde">'+esc([c.cidade, c.rota?'rota '+c.rota:''].filter(Boolean).join(' · ')||'—')
     +(estrelaComodato(c)?' · <b style="color:var(--red)">C</b> comodato':'')+'</div>'
-    +(desde.length?'<div class="cl-desde">'+esc(desde.join(' · '))+'</div>':'')+'</div>'
+    +(desde.length?'<div class="cl-desde">'+esc(desde.join(' · '))+'</div>':'')
+    /* de quem é a carteira: estava só lá dentro, em Cadastro e contato */
+    +(U.ver?'<div class="cl-desde">carteira de <b style="color:var(--text)">'
+        +esc(c.donoNome||'ninguém')+'</b>'+(c.donoFixo===true?' 🔒':'')+'</div>':'')+'</div>'
     +(c.telefone?'<a class="cl-zap" href="https://wa.me/55'+String(c.telefone).replace(/\D/g,'')+'" target="_blank" rel="noopener">✆</a>':'')
     +'</div>';
-  h+='<div class="cl-card"><div class="det-sec" style="margin:0 0 2px;border:none;padding:0">Faturamento de '+esc(nomeMes(mA))+'</div>'
-    +'<div class="cl-fat">'+(vA?fmtRS0(vA):'—')+'</div>'
-    +'<div class="mini">'+(dif!=null?(dif>=0?'▲ ':'▼ ')+Math.abs(dif)+'% sobre '+nomeMes(m1)+' · ':'')
+  CLB.tit='Faturamento de '+nomeMes(mA);
+  CLB.val=(vA?fmtRS0(vA):'—');
+  CLB.sub=(dif!=null?(dif>=0?'▲ ':'▼ ')+Math.abs(dif)+'% sobre '+nomeMes(m1)+' · ':'')
     +(u?'última compra '+quandoRelativo(u):'sem compra registrada')
-    +' · <span id="cl-graf-lab">'+ms.length+' meses</span></div>'
+    +' · <span id="cl-graf-lab">'+ms.length+' meses</span>';
+  CLB.m=mA;
+  h+='<div class="cl-card"><div class="det-sec" id="cl-fat-tit" style="margin:0 0 2px;border:none;padding:0">'+esc(CLB.tit)+'</div>'
+    +'<div class="cl-fat" id="cl-fat">'+CLB.val+'</div>'
+    +'<div class="mini" id="cl-fat-sub">'+CLB.sub+'</div>'
     +'<div id="cl-graf">'+cliBarras(f, ms)+'</div></div>';
   if(cr) h+='<div class="alert" style="border-color:'+cr.cor+'"><b style="color:'+cr.cor+'">'+esc(cr.txt)+'</b> <span class="mini">'+esc(cr.det)+'</span></div>';
   var qd=queda(c);
@@ -6000,14 +6125,16 @@ function abrirCliente(id){
       +'<div class="fld"><label>Linha de produtos</label>'+linhasChips('fc-lin', (c&&c.linhas)||[])+'</div>'
       +'<div class="fld"><label>Quantas vezes quer ser atendido</label>'+freqChips('fc-freq', (c&&c.frequencia)||'')+'</div>'
       +'<div class="fld"><label>Lembrete do próximo contato</label><input type="text" id="fc-proxobs" value="'+esc(c?c.proxObs||'':'')+'" placeholder="ex.: levar amostra do pão de forma"></div>'
-      +'<div class="fld"><label>Observações</label><textarea id="fc-obs">'+esc(c?c.obs||'':'')+'</textarea></div>'
-      +(U.admin&&c?'<div class="det-sec" style="margin-top:4px">Carteira</div>'
-        +'<div class="fld"><label>Vendedor responsável</label><select id="fc-dono" onchange="fcDonoMarcar()"><option value="">Carregando…</option></select>'
-        +'<div class="mini" id="fc-dono-ajuda" style="margin-top:5px">Ao trocar aqui, o cliente fica travado nesta carteira: o ERP não mexe mais nele.</div></div>'
-        /* comissão: só a diretoria vê e altera — a regra do Firestore barra os outros */
-        +'<div class="fld"><label>Comissão do vendedor (%)</label>'
-          +'<input type="text" inputmode="decimal" id="fc-com" value="'+(c&&c.comissao?String(c.comissao).replace('.',','):'')+'" placeholder="ex.: 0,75">'
-          +'<div class="mini" style="margin-top:5px">Calculada sobre o faturamento bruto do mês deste cliente. Em branco = sem comissão. A tela <b>Comissões</b> mostra todos de uma vez.</div></div>':''));
+      +'<div class="fld"><label>Observações</label><textarea id="fc-obs">'+esc(c?c.obs||'':'')+'</textarea></div>')
+    /* Carteira e comissão são assunto da diretoria e ficam FORA do "Mais detalhes":
+       no celular aquele bloco abre fechado, e os dois sumiam lá dentro. */
+    +(U.admin&&c?'<div class="det-sec" style="margin-top:4px">Carteira</div>'
+      +'<div class="fld"><label>Vendedor responsável</label><select id="fc-dono" onchange="fcDonoMarcar()"><option value="">Carregando…</option></select>'
+      +'<div class="mini" id="fc-dono-ajuda" style="margin-top:5px">Ao trocar aqui, o cliente fica travado nesta carteira: o ERP não mexe mais nele.</div></div>'
+      /* comissão: só a diretoria vê e altera — a regra do Firestore barra os outros */
+      +'<div class="fld"><label>Comissão do vendedor (%)</label>'
+        +'<input type="text" inputmode="decimal" id="fc-com" value="'+(c&&c.comissao?String(c.comissao).replace('.',','):'')+'" placeholder="ex.: 0,75">'
+        +'<div class="mini" style="margin-top:5px">Calculada sobre o faturamento bruto do mês deste cliente. Em branco = sem comissão. A tela <b>Comissões</b> mostra todos de uma vez.</div></div>':'');
   abrirModal({ titulo:c?'Editar cliente':'Novo cliente', wide:true, corpo:corpo,
     botoes:[{ txt:'Cancelar', cls:'btn-ghost', fn:fecharModal }, { txt:'Salvar', fn:salvarCliente }] });
   fcPintarErp(); fcPintarPrecos(); proxPintar('fc-prox'); fcPagMudou(); fcPintarFotos();
@@ -7388,6 +7515,7 @@ function pzPermMudar(uid, cb){
     toast((u.nome||u.email)+(cb.checked?' agora enxerga':' não enxerga mais')+' a aba Super Pezzi. Vale na próxima vez que abrir o app (Ctrl+Shift+R).');
   }).catch(function(e){ cb.disabled=false; cb.checked=!cb.checked; falha('mudar a chave')(e); });
 }
+window.cliBar=cliBar;
 Object.assign(window, { cmNovo:cmNovo, cmEditar:cmEditar, cmExcluir:cmExcluir, cmGerMudar:cmGerMudar, ngTodasMudar:ngTodasMudar, baixaProdMudar:baixaProdMudar, pzPermMudar:pzPermMudar });
 
 
@@ -8960,6 +9088,7 @@ function renderPezzi(){
   else if(PZ.aba==='estoque') pzEstoque(box);
   else if(PZ.aba==='prod') pzComparar(box);
   else if(PZ.aba==='hist') pzHistorico(box);
+  else if(PZ.aba==='rod') pzRodizio(box);
   else pzMix(box);
 }
 
@@ -9436,6 +9565,498 @@ function pzComparar(box){
 }
 
 /* ===== 5) HISTÓRICO DE CONTAGENS: a série, não só a última foto ===== */
+/* =====================================================================
+   SUPER PEZZI — RODÍZIO DOS TÉCNICOS DE PANIFICAÇÃO
+   =====================================================================
+   Cinco técnicos giram pelas lojas da rede ao longo dos dias úteis. Aqui
+   a diretoria monta a escala do mês e, depois, confirma o que de fato
+   aconteceu. A conferência compara as duas coisas e mostra onde o rodízio
+   furou. Um documento por mês (comPezziRod/AAAA-MM) guarda tudo:
+
+     dias: { '03': { lojaK: { tec:'t2', fez:true, obs:'' } } }
+
+   fez: null = ainda só planejado · true = foi · false = não foi.
+   Marca sem técnico não existe: apagar é gravar tec vazio.
+   Quem enxerga a aba Pezzi marca; o cadastro dos técnicos é da diretoria. */
+
+var ROD={ mes:'', doc:null, tecs:[], dia:'', ver:'escala', carregou:false, lendo:false, erro:'' };
+
+var ROD_CORES=['#5aa9ff','#2bb673','#f5b013','#b07de3','#e8734a','#19b3b3','#e05c8a','#8a93a0'];
+var ROD_DOW=['dom','seg','ter','qua','qui','sex','sáb'];
+
+function rodMesCorrente(){ return String(hoje()).slice(0,7); }
+function rodMes(){ return ROD.mes || rodMesCorrente(); }
+
+/* dias de trabalho do mês: segunda a sexta. Se um dia a rede passar a
+   contar sábado, é só incluir o 6 nesta lista. */
+var ROD_UTEIS=[1,2,3,4,5];
+function rodDias(mes){
+  var p=String(mes).split('-'), ano=+p[0], m=+p[1], fim=new Date(ano, m, 0).getDate(), out=[];
+  for(var d=1; d<=fim; d++){
+    var dt=new Date(ano, m-1, d), dow=dt.getDay();
+    out.push({ d:(d<10?'0':'')+d, dow:dow, util:ROD_UTEIS.indexOf(dow)>=0,
+               ymd:p[0]+'-'+p[1]+'-'+((d<10?'0':'')+d) });
+  }
+  return out;
+}
+function rodUteis(mes){ return rodDias(mes).filter(function(x){ return x.util; }); }
+
+/* ---------- técnicos ---------- */
+function rodTecs(){ return (ROD.tecs||[]).filter(function(t){ return t.ativo!==false; }); }
+function rodTec(id){
+  var l=(ROD.tecs||[]).filter(function(t){ return t.id===id; });
+  return l.length?l[0]:null;
+}
+function rodNome(id){ var t=rodTec(id); return t?t.nome:''; }
+function rodCor(id){
+  var i=(ROD.tecs||[]).map(function(t){ return t.id; }).indexOf(id);
+  return ROD_CORES[(i<0?0:i)%ROD_CORES.length];
+}
+function rodIni(nome){
+  return norm(nome).split(' ').filter(Boolean).slice(0,2).map(function(w){ return w.charAt(0); }).join('');
+}
+
+/* ---------- leitura ---------- */
+function rodCarregar(){
+  if(ROD.lendo) return ROD.lendo;
+  ROD.erro='';
+  var m=rodMes();
+  ROD.lendo=Promise.all([
+    getDoc(doc(db,'comPezzi','tecnicos')),
+    getDoc(doc(db,'comPezziRod',m))
+  ]).then(function(r){
+    var t=r[0].exists()?(r[0].data()||{}):{};
+    ROD.tecs=(t.lista||[]).map(function(x,i){
+      return { id:x.id||('t'+(i+1)), nome:x.nome||'', ativo:x.ativo!==false };
+    }).filter(function(x){ return x.nome; });
+    ROD.doc=r[1].exists()?(r[1].data()||{}):{ mes:m, dias:{} };
+    if(!ROD.doc.dias) ROD.doc.dias={};
+    ROD.carregou=true; ROD.lendo=false;
+  }).catch(function(e){
+    ROD.lendo=false; ROD.carregou=true;
+    ROD.erro=(e&&e.code==='permission-denied')
+      ? 'Sem permissão para ler o rodízio (coleção comPezziRod). Avise a diretoria.'
+      : 'Não foi possível ler o rodízio: '+((e&&e.message)||e);
+    console.warn('comPezziRod:', e);
+  });
+  return ROD.lendo;
+}
+
+/* ---------- a marca de um dia numa loja ---------- */
+function rodMarca(d, lojaK){
+  var x=((ROD.doc&&ROD.doc.dias)||{})[d];
+  var m=x?x[lojaK]:null;
+  return (m && m.tec) ? m : null;
+}
+function rodGravar(d, lojaK, dados){
+  var m=rodMes(), dias={}; dias[d]={}; dias[d][lojaK]=dados;
+  var antes=JSON.parse(JSON.stringify(ROD.doc||{ mes:m, dias:{} }));
+  if(!ROD.doc) ROD.doc={ mes:m, dias:{} };
+  if(!ROD.doc.dias[d]) ROD.doc.dias[d]={};
+  ROD.doc.dias[d][lojaK]=dados;          /* pinta na hora; desfaz se o banco recusar */
+  return setDoc(doc(db,'comPezziRod',m), { mes:m, dias:dias, atualizadoEm:agoraISO(), atualizadoPor:U.email }, { merge:true })
+    .catch(function(e){ ROD.doc=antes; renderPezzi(); falha('salvar o rodízio')(e); throw e; });
+}
+
+/* ---------- contas do mês ---------- */
+/* o mês corrente é meio mês: dia útil que ainda não chegou não é falha de
+   rodízio, é escala por montar. Tudo que cobra olha só o que já venceu. */
+function rodAberto(){ return rodMes()===rodMesCorrente(); }
+function rodVenceu(u){ return u.ymd < hoje(); }
+function rodFaltam(){ return rodUteis(rodMes()).filter(function(u){ return u.ymd>=hoje(); }).length; }
+
+function rodResumo(){
+  var us=rodUteis(rodMes()), dias=(ROD.doc&&ROD.doc.dias)||{};
+  var porTec={}, porLoja={}, cruz={}, diasVazios=[], total=0, feitas=0, furos=0;
+  rodTecs().forEach(function(t){ porTec[t.id]={ n:0, feitas:0, lojas:{} }; });
+  (PZ.lojas||[]).forEach(function(l){ porLoja[l.k]={ n:0, feitas:0, tecs:{} }; });
+  us.forEach(function(u){
+    var achou=0;
+    (PZ.lojas||[]).forEach(function(l){
+      var m=rodMarca(u.d, l.k); if(!m) return;
+      achou++; total++;
+      var fez=(m.fez===true), nao=(m.fez===false);
+      if(fez) feitas++; if(nao) furos++;
+      if(!porTec[m.tec]) porTec[m.tec]={ n:0, feitas:0, lojas:{} };
+      porTec[m.tec].n++; if(fez) porTec[m.tec].feitas++;
+      porTec[m.tec].lojas[l.k]=(porTec[m.tec].lojas[l.k]||0)+1;
+      porLoja[l.k].n++; if(fez) porLoja[l.k].feitas++;
+      porLoja[l.k].tecs[m.tec]=(porLoja[l.k].tecs[m.tec]||0)+1;
+      cruz[m.tec+'|'+l.k]=(cruz[m.tec+'|'+l.k]||0)+1;
+    });
+    if(!achou && (!rodAberto() || rodVenceu(u))) diasVazios.push(u);
+  });
+  return { us:us, porTec:porTec, porLoja:porLoja, cruz:cruz, diasVazios:diasVazios,
+           total:total, feitas:feitas, furos:furos };
+}
+/* quantas visitas cada loja deveria receber no mês (0 = não cobrar) */
+function rodMeta(){ return +((PZ.cfg&&PZ.cfg.rodMeta)||0)||0; }
+
+/* o que está fora do combinado */
+function rodAlertas(R){
+  var out=[], lojas=PZ.lojas||[], tecs=rodTecs(), meta=rodMeta(), aberto=rodAberto();
+  var ainda=aberto?'ainda não passou':'não passou';
+  /* 1. técnico que não passou por alguma loja */
+  tecs.forEach(function(t){
+    var faltam=lojas.filter(function(l){ return !R.cruz[t.id+'|'+l.k]; });
+    if(faltam.length && R.porTec[t.id] && R.porTec[t.id].n)
+      out.push({ sev:'warn', t:t.nome+' '+ainda+' por '+faltam.length+(faltam.length>1?' lojas':' loja'),
+                 d:faltam.map(pzApelido).join(', ') });
+  });
+  /* 2. loja abaixo da meta de visitas (no mês corrente, só avisa; cobra de verdade no mês fechado) */
+  if(meta) lojas.forEach(function(l){
+    var n=(R.porLoja[l.k]||{}).n||0;
+    if(n<meta) out.push({ sev:aberto?'warn':'bad',
+                          t:pzApelido(l)+': '+n+' de '+meta+' visita'+(meta>1?'s':'')+' no mês',
+                          d:'faltam '+(meta-n)+(aberto?' · o mês ainda não acabou':'') });
+  });
+  /* 3. mesmo técnico concentrado numa loja */
+  tecs.forEach(function(t){
+    var p=R.porTec[t.id]; if(!p || p.n<4) return;
+    var ks=Object.keys(p.lojas); if(ks.length<2 && lojas.length<2) return;
+    var maiorK='', maior=0;
+    ks.forEach(function(k){ if(p.lojas[k]>maior){ maior=p.lojas[k]; maiorK=k; } });
+    if(maior/p.n>0.5){
+      var l=lojas.filter(function(x){ return x.k===maiorK; })[0];
+      out.push({ sev:'warn', t:t.nome+' ficou '+maior+' de '+p.n+' vezes na mesma loja',
+                 d:(l?pzApelido(l):maiorK) });
+    }
+  });
+  /* 4. dia útil sem ninguém em campo */
+  if(R.diasVazios.length)
+    out.push({ sev:'warn', t:R.diasVazios.length+(R.diasVazios.length>1?' dias úteis':' dia útil')+' sem nenhum técnico',
+               d:R.diasVazios.map(function(u){ return ROD_DOW[u.dow]+' '+u.d; }).join(' · ') });
+  return out;
+}
+
+/* =====================================================================
+   TELA
+   ===================================================================== */
+function rodMesMudar(n){
+  var p=rodMes().split('-'), d=new Date(+p[0], +p[1]-1+n, 1);
+  ROD.mes=d.getFullYear()+'-'+(d.getMonth()<9?'0':'')+(d.getMonth()+1);
+  ROD.dia=''; ROD.carregou=false; ROD.doc=null;
+  renderPezzi(); rodCarregar().then(renderPezzi);
+}
+function rodVer(v){ ROD.ver=v; renderPezzi(); }
+function rodDiaIr(d){ ROD.dia=d; renderPezzi(); }
+
+function pzRodizio(box){
+  if(!ROD.carregou && !ROD.lendo){ rodCarregar().then(renderPezzi); }
+  if(!ROD.carregou){ box.innerHTML='<div class="empty">Lendo o rodízio…</div>'; return; }
+  if(ROD.erro){ box.innerHTML='<div class="alert a-err">'+esc(ROD.erro)+'</div>'; return; }
+
+  var m=rodMes(), R=rodResumo(), cel=ehCel();
+  var h='<div class="rod-top">'
+    +'<div class="rod-mes"><button class="chip" onclick="rodMesMudar(-1)" aria-label="mês anterior">‹</button>'
+      +'<b>'+esc(nomeMes(m))+'</b>'
+      +'<button class="chip" onclick="rodMesMudar(1)" aria-label="próximo mês">›</button></div>'
+    +'<div class="chips" style="margin:0">'
+      +'<button class="chip'+(ROD.ver==='escala'?' on':'')+'" onclick="rodVer(\'escala\')">Escala</button>'
+      +'<button class="chip'+(ROD.ver==='conf'?' on':'')+'" onclick="rodVer(\'conf\')">Conferência</button>'
+      +(U.admin?(cel ? '<button class="chip" onclick="rodMais()" aria-label="mais opções">⋯</button>'
+                     : '<button class="chip" onclick="rodTecnicos()">Técnicos</button>'
+                       +'<button class="chip" onclick="rodBaixar()">⤓ Excel</button>'):'')
+    +'</div></div>';
+
+  if(!rodTecs().length){
+    h+='<div class="alert a-warn">Nenhum técnico cadastrado ainda.'
+      +(U.admin?' Toque em <b>Técnicos</b> para cadastrar os cinco.':' Peça à diretoria para cadastrar.')+'</div>';
+    box.innerHTML=h; return;
+  }
+  if(!(PZ.lojas||[]).length){ box.innerHTML=h+'<div class="empty">Nenhuma loja da rede carregada.</div>'; return; }
+
+  /* no celular a tela da escala é para marcar, não para olhar número:
+     os quadros ficam na Conferência e aqui vai só uma tira de uma linha. */
+  if(cel && ROD.ver==='escala'){
+    h+='<div class="rod-tira"><span><b>'+R.total+'</b> marcadas</span>'
+      +'<span><b>'+R.feitas+'</b> ✓</span>'
+      +(R.furos?'<span style="color:var(--red)"><b>'+R.furos+'</b> não foram</span>':'')
+      +(R.diasVazios.length?'<span style="color:var(--amber)"><b>'+R.diasVazios.length+'</b> dia'+(R.diasVazios.length>1?'s':'')+' sem ninguém</span>':'')
+      +'</div>';
+  } else {
+    h+='<div class="rod-kpis">'
+      + rodKpi('Visitas marcadas', R.total)
+      + rodKpi('Confirmadas', R.feitas, R.total?Math.round(R.feitas/R.total*100)+'% do marcado':'')
+      + rodKpi('Não foram', R.furos, '', R.furos?'var(--red)':'')
+      + rodKpi('Dias úteis sem ninguém', R.diasVazios.length, '', R.diasVazios.length?'var(--amber)':'')
+      +'</div>';
+  }
+
+  h+= (ROD.ver==='conf') ? rodConfHtml(R) : (cel ? rodEscalaCel(R) : rodEscalaDesk(R));
+  if(!(cel && ROD.ver==='escala'))
+    h+='<div class="rod-leg">'+rodTecs().map(function(t){
+        return '<span class="rod-lg"><i style="background:'+rodCor(t.id)+'"></i>'+esc(t.nome)+'</span>'; }).join('')
+      +'<span class="rod-lg"><b>✓</b> confirmado · <b>✗</b> não foi · sem marca = só planejado</span></div>';
+  box.innerHTML=h;
+}
+function rodKpi(lab, val, hint, cor){
+  return '<div class="card kpi"><div class="klabel">'+lab+'</div>'
+    +'<div class="kval"'+(cor?' style="color:'+cor+'"':'')+'>'+val+'</div>'
+    +(hint?'<div class="khint">'+esc(hint)+'</div>':'')+'</div>';
+}
+
+/* ---------- escala no computador: lojas nas linhas, dias nas colunas ---------- */
+function rodEscalaDesk(R){
+  var us=R.us, hj=hoje();
+  var h='<div class="card" style="padding:0;overflow:hidden"><div class="tscroll rod-wrap"><table class="tb rod-tab">'
+    +'<thead><tr><th class="rod-l1">Loja</th>'
+    + us.map(function(u){
+        return '<th class="rod-dh'+(u.ymd===hj?' hoje':'')+'"><span>'+ROD_DOW[u.dow]+'</span>'+u.d+'</th>'; }).join('')
+    +'<th class="r">Mês</th></tr></thead><tbody>';
+  (PZ.lojas||[]).forEach(function(l){
+    h+='<tr><td class="rod-l1"><b>'+esc(pzApelido(l))+'</b></td>';
+    us.forEach(function(u){
+      h+='<td class="rod-c">'+rodCelula(u.d, l.k)+'</td>';
+    });
+    var p=R.porLoja[l.k]||{n:0,feitas:0};
+    h+='<td class="r"><b>'+p.n+'</b>'+(p.n?'<div class="mini">'+p.feitas+' ✓</div>':'')+'</td></tr>';
+  });
+  h+='</tbody></table></div></div>';
+  return h;
+}
+function rodCelula(d, lojaK){
+  var m=rodMarca(d, lojaK), fn='rodAbrir(\''+d+'\',\''+esc(lojaK)+'\')';
+  if(!m) return '<button class="rod-vz" onclick="'+fn+'" aria-label="marcar técnico">+</button>';
+  var mk=(m.fez===true?'✓':(m.fez===false?'✗':''));
+  return '<button class="rod-t'+(m.fez===false?' nao':'')+'" style="background:'+rodCor(m.tec)+'" '
+    +'title="'+esc(rodNome(m.tec))+'" onclick="'+fn+'">'+esc(rodIni(rodNome(m.tec)))
+    +(mk?'<i>'+mk+'</i>':'')+'</button>';
+}
+
+/* ---------- escala no celular: escolhe o dia, vê as lojas daquele dia ---------- */
+function rodEscalaCel(R){
+  var us=R.us, hj=hoje(), lojas=PZ.lojas||[];
+  if(!ROD.dia){
+    var hoj=us.filter(function(u){ return u.ymd===hj; })[0];
+    ROD.dia=hoj?hoj.d:(us.length?us[0].d:'');
+  }
+  var temHoje=us.some(function(u){ return u.ymd===hj; });
+  var noHoje=us.some(function(u){ return u.ymd===hj && u.d===ROD.dia; });
+  var h='<div class="rod-fita" id="rod-fita">'+us.map(function(u){
+      var n=lojas.filter(function(l){ return rodMarca(u.d, l.k); }).length;
+      return '<button class="rod-fd'+(u.d===ROD.dia?' on':'')+(u.ymd===hj?' hoje':'')+'" '
+        +'data-d="'+u.d+'" onclick="rodDiaIr(\''+u.d+'\')">'
+        +'<span>'+ROD_DOW[u.dow]+'</span><b>'+u.d+'</b>'
+        +'<i'+(n?'':' class="vz"')+'>'+(n||'·')+'</i></button>'; }).join('')+'</div>';
+  var u=us.filter(function(x){ return x.d===ROD.dia; })[0];
+  if(!u) return h;
+  var marcadas=lojas.filter(function(l){ return rodMarca(u.d, l.k); }).length;
+  h+='<div class="rod-dtit"><div><b>'+ROD_DOW[u.dow]+', '+u.d+'/'+rodMes().slice(5)+'</b>'
+    +'<span class="mini">'+(u.ymd===hj?'hoje · ':'')+marcadas+' de '+lojas.length+' lojas marcadas</span></div>'
+    +(temHoje&&!noHoje?'<button class="chip" onclick="rodHoje()">Hoje</button>':'')+'</div>';
+
+  h+='<div class="rod-lista">'+lojas.map(function(l){
+    var m=rodMarca(u.d, l.k), ab='rodAbrir(\''+u.d+'\',\''+esc(l.k)+'\')';
+    if(!m) return '<button class="rod-li vazio" onclick="'+ab+'">'
+      +'<span class="rod-mais">+</span><span class="rod-ln">'+esc(pzApelido(l))+'</span>'
+      +'<span class="mini">sem técnico</span></button>';
+    var cor=rodCor(m.tec);
+    /* confirmar é o toque mais repetido do dia: fica num botão próprio,
+       sem abrir a janela. O resto (trocar, apagar, observação) é na janela. */
+    var rapido = (m.fez==null)
+      ? '<button class="rod-ok" onclick="event.stopPropagation();rodFez(\''+u.d+'\',\''+esc(l.k)+'\')" aria-label="confirmar que foi">✓</button>'
+      : '<span class="rod-est'+(m.fez===true?' sim':' nao')+'">'+(m.fez===true?'✓ foi':'✗ não foi')+'</span>';
+    return '<div class="rod-li'+(m.fez===false?' furou':'')+'" onclick="'+ab+'">'
+      +'<span class="rod-av" style="background:'+cor+'">'+esc(rodIni(rodNome(m.tec)))+'</span>'
+      +'<span class="rod-li-i"><span class="rod-ln">'+esc(pzApelido(l))+'</span>'
+        +'<span class="rod-tn2" style="color:'+cor+'">'+esc(rodNome(m.tec))+'</span></span>'
+      +rapido+'</div>';
+  }).join('')+'</div>';
+  return h;
+}
+function rodHoje(){
+  var hj=hoje(), u=rodUteis(rodMes()).filter(function(x){ return x.ymd===hj; })[0];
+  if(u){ ROD.dia=u.d; renderPezzi(); }
+}
+/* confirmar na lista, sem abrir a janela */
+function rodFez(d, lojaK){
+  var m=rodMarca(d, lojaK); if(!m) return;
+  var dados={ tec:m.tec, fez:true, obs:m.obs||'', por:U.email, em:agoraISO() };
+  rodGravar(d, lojaK, dados).then(function(){ renderPezzi(); toast('Confirmado.'); }).catch(function(){});
+}
+/* no celular, Técnicos e Excel ficam atrás do ⋯ */
+function rodMais(){
+  abrirModal({ titulo:'Rodízio', sub:nomeMes(rodMes()),
+    corpo:'<div class="rod-lista">'
+      +'<button class="rod-li" onclick="fecharModal();rodTecnicos()"><span class="rod-ln">Técnicos de panificação</span><span class="cl-ch">›</span></button>'
+      +'<button class="rod-li" onclick="fecharModal();rodBaixar()"><span class="rod-ln">⤓ Baixar o mês em Excel</span><span class="cl-ch">›</span></button>'
+      +'</div>',
+    botoes:[{ txt:'Fechar', cls:'btn-ghost', fn:fecharModal }] });
+}
+
+/* ---------- marcar / confirmar ---------- */
+function rodAbrir(d, lojaK){
+  var l=(PZ.lojas||[]).filter(function(x){ return x.k===lojaK; })[0]; if(!l) return;
+  var m=rodMarca(d, lojaK) || { tec:'', fez:null, obs:'' };
+  var us=rodDias(rodMes()).filter(function(x){ return x.d===d; })[0];
+  var corpo='<div class="fld"><label>Técnico</label><div class="chips" id="rod-tecs">'
+    + rodTecs().map(function(t){
+        return '<button type="button" class="chip'+(m.tec===t.id?' on':'')+'" data-v="'+t.id+'" onclick="rodEsc(this)" '
+          +'style="'+(m.tec===t.id?'background:'+rodCor(t.id)+';border-color:'+rodCor(t.id)+';color:#fff':'')+'">'
+          +esc(t.nome)+'</button>'; }).join('')
+    +'</div></div>'
+    +'<div class="fld"><label>Aconteceu?</label><div class="chips" id="rod-fez">'
+    + [['','Só planejado'],['sim','✓ Foi'],['nao','✗ Não foi']].map(function(o){
+        var at=(o[0]===''&&m.fez==null)||(o[0]==='sim'&&m.fez===true)||(o[0]==='nao'&&m.fez===false);
+        return '<button type="button" class="chip'+(at?' on':'')+'" data-v="'+o[0]+'" onclick="rodEsc(this)">'+o[1]+'</button>'; }).join('')
+    +'</div></div>'
+    +'<div class="fld"><label>Observação</label><input type="text" id="rod-obs" value="'+esc(m.obs||'')+'" placeholder="ex.: treinou a equipe no pão francês"></div>';
+  var botoes=[{ txt:'Cancelar', cls:'btn-ghost', fn:fecharModal }];
+  if(m.tec) botoes.push({ txt:'Apagar', cls:'btn-ghost', fn:function(){ rodSalvar(d, lojaK, true); } });
+  botoes.push({ txt:'Salvar', fn:function(){ rodSalvar(d, lojaK, false); } });
+  abrirModal({ titulo:pzApelido(l), sub:(us?ROD_DOW[us.dow]+', ':'')+d+'/'+rodMes().slice(5)+'/'+rodMes().slice(2,4),
+               corpo:corpo, botoes:botoes });
+}
+/* um chip ligado por vez dentro do mesmo grupo */
+function rodEsc(bt){
+  var box=bt.parentNode;
+  Array.prototype.forEach.call(box.querySelectorAll('.chip'), function(c){
+    c.classList.remove('on'); if(box.id==='rod-tecs') c.removeAttribute('style'); });
+  bt.classList.add('on');
+  if(box.id==='rod-tecs'){ var cor=rodCor(bt.getAttribute('data-v'));
+    bt.setAttribute('style','background:'+cor+';border-color:'+cor+';color:#fff'); }
+}
+function rodEscolhido(id){
+  var b=$(id); if(!b) return '';
+  var on=b.querySelector('.chip.on');
+  return on?on.getAttribute('data-v'):'';
+}
+function rodSalvar(d, lojaK, apagar){
+  var tec=apagar?'':rodEscolhido('rod-tecs');
+  if(!apagar && !tec){ toast('Escolha o técnico.', true); return; }
+  var f=rodEscolhido('rod-fez');
+  var dados=apagar ? { tec:'', fez:null, obs:'' }
+                   : { tec:tec, fez:(f==='sim'?true:(f==='nao'?false:null)),
+                       obs:(($('rod-obs')&&$('rod-obs').value)||'').trim(),
+                       por:U.email, em:agoraISO() };
+  rodGravar(d, lojaK, dados).then(function(){
+    fecharModal(); renderPezzi(); toast(apagar?'Marca apagada.':'Rodízio salvo.');
+  }).catch(function(){});
+}
+
+/* ---------- conferência ---------- */
+function rodConfHtml(R){
+  var al=rodAlertas(R), lojas=PZ.lojas||[], tecs=rodTecs(), meta=rodMeta();
+  var h='';
+  if(rodAberto()){
+    var f=rodFaltam();
+    h+='<div class="alert a-info">Mês em andamento · os números vão até hoje'
+      +(f?', e ainda '+(f>1?'faltam '+f+' dias úteis':'falta 1 dia útil'):'')+'.</div>';
+  }
+  h+= al.length
+    ? '<div class="rod-al">'+al.map(function(a){
+        return '<div class="alert '+(a.sev==='bad'?'a-err':'a-warn')+'"><b>'+esc(a.t)+'</b>'
+          +(a.d?'<div class="mini">'+esc(a.d)+'</div>':'')+'</div>'; }).join('')+'</div>'
+    : '<div class="alert a-ok"><b>Rodízio em dia.</b><div class="mini">Todos os técnicos passaram por todas as lojas e nenhum dia útil ficou sem ninguém'+(meta?', com a meta de visitas cumprida':'')+'.</div></div>';
+
+  h+='<div class="rod-stit">Técnico × loja <span class="mini">— quantas visitas no mês</span></div>';
+  if(ehCel()){
+    h+='<div class="rod-lista">'+tecs.map(function(t){
+      var p=R.porTec[t.id]||{n:0,feitas:0,lojas:{}};
+      var det=lojas.map(function(l){ var n=p.lojas[l.k]||0;
+        return '<span class="rod-cq'+(n?'':' vz')+'">'+esc(pzApelido(l))+' <b>'+(n||'—')+'</b></span>'; }).join('');
+      return '<div class="rod-tc"><div class="rod-tch"><span class="rod-p" style="background:'+rodCor(t.id)+'22;color:'+rodCor(t.id)+'">'
+        +esc(t.nome)+'</span><b>'+p.n+' visita'+(p.n===1?'':'s')+'</b></div><div class="rod-cqs">'+det+'</div></div>';
+    }).join('')+'</div>';
+  } else {
+    h+='<div class="card" style="padding:0;overflow:hidden"><div class="tscroll rod-wrap"><table class="tb"><thead><tr><th>Técnico</th>'
+      + lojas.map(function(l){ return '<th class="r">'+esc(pzApelido(l))+'</th>'; }).join('')
+      +'<th class="r">Total</th><th class="r">✓</th></tr></thead><tbody>'
+      + tecs.map(function(t){
+          var p=R.porTec[t.id]||{n:0,feitas:0,lojas:{}};
+          return '<tr><td><span class="rod-p" style="background:'+rodCor(t.id)+'22;color:'+rodCor(t.id)+'">'+esc(t.nome)+'</span></td>'
+            + lojas.map(function(l){ var n=p.lojas[l.k]||0;
+                return '<td class="r"'+(n?'':' class="r"')+'>'+(n?'<b>'+n+'</b>':'<span class="mini">—</span>')+'</td>'; }).join('')
+            +'<td class="r"><b>'+p.n+'</b></td><td class="r">'+p.feitas+'</td></tr>'; }).join('')
+      +'<tr><td><b>Por loja</b></td>'
+      + lojas.map(function(l){ var p=R.porLoja[l.k]||{n:0};
+          var falta=(meta && p.n<meta);
+          return '<td class="r"'+(falta?' style="color:var(--red);font-weight:700"':'')+'>'+p.n+(meta?'<div class="mini">meta '+meta+'</div>':'')+'</td>'; }).join('')
+      +'<td class="r"><b>'+R.total+'</b></td><td class="r">'+R.feitas+'</td></tr>'
+      +'</tbody></table></div></div>';
+  }
+  if(U.admin) h+='<div class="rod-meta"><span class="mini">Cada loja deve receber</span>'
+    +'<input type="number" min="0" max="31" id="rod-meta" value="'+(meta||'')+'" placeholder="—" onchange="rodMetaSalvar(this)">'
+    +'<span class="mini">visita(s) por mês. Em branco = não cobrar.</span></div>';
+  return h;
+}
+function rodMetaSalvar(el){
+  var v=Math.max(0, Math.round(+el.value||0));
+  el.disabled=true;
+  setDoc(doc(db,'comPezzi','cfg'), { rodMeta:v, atualizadoEm:agoraISO() }, { merge:true })
+    .then(function(){ if(!PZ.cfg) PZ.cfg={}; PZ.cfg.rodMeta=v; renderPezzi(); toast('Meta de visitas salva.'); })
+    .catch(function(e){ el.disabled=false; falha('salvar a meta')(e); });
+}
+
+/* ---------- cadastro dos técnicos (diretoria) ---------- */
+function rodTecnicos(){
+  var l=(ROD.tecs||[]).slice();
+  while(l.length<5) l.push({ id:'t'+(l.length+1), nome:'', ativo:true });
+  var corpo='<div class="mini" style="margin-bottom:10px">Os técnicos de panificação que giram pelas lojas. '
+    +'Desmarcar <b>ativo</b> tira o técnico das novas marcações sem apagar o histórico dele.</div>'
+    +'<div id="rod-tlist">'+l.map(function(t,i){
+      return '<div class="rod-tlin" data-id="'+esc(t.id)+'">'
+        +'<input type="text" class="rod-tn" value="'+esc(t.nome)+'" placeholder="nome do técnico '+(i+1)+'">'
+        +'<label class="chk"><input type="checkbox" class="rod-ta"'+(t.ativo!==false?' checked':'')+'> ativo</label></div>'; }).join('')
+    +'</div><button type="button" class="btn btn-sm btn-ghost" onclick="rodTecAdd()" style="margin-top:8px">+ técnico</button>';
+  abrirModal({ titulo:'Técnicos de panificação', corpo:corpo,
+    botoes:[{ txt:'Cancelar', cls:'btn-ghost', fn:fecharModal },
+            { txt:'Salvar', fn:rodTecSalvar }] });
+}
+function rodTecAdd(){
+  var box=$('rod-tlist'); if(!box) return;
+  var n=box.children.length+1;
+  var d=document.createElement('div');
+  d.className='rod-tlin'; d.setAttribute('data-id','t'+n);
+  d.innerHTML='<input type="text" class="rod-tn" placeholder="nome do técnico '+n+'">'
+    +'<label class="chk"><input type="checkbox" class="rod-ta" checked> ativo</label>';
+  box.appendChild(d);
+}
+function rodTecSalvar(bt){
+  var box=$('rod-tlist'); if(!box) return;
+  var lista=[];
+  Array.prototype.forEach.call(box.querySelectorAll('.rod-tlin'), function(d){
+    var nome=(d.querySelector('.rod-tn').value||'').trim();
+    if(!nome) return;
+    lista.push({ id:d.getAttribute('data-id'), nome:nome, ativo:d.querySelector('.rod-ta').checked });
+  });
+  var pare=ocupado(bt,'Salvando…');
+  setDoc(doc(db,'comPezzi','tecnicos'), { lista:lista, atualizadoEm:agoraISO(), atualizadoPor:U.email }, { merge:true })
+    .then(function(){ ROD.tecs=lista; fecharModal(); renderPezzi(); toast('Técnicos salvos.'); })
+    .catch(function(e){ pare(); falha('salvar os técnicos')(e); });
+}
+
+/* ---------- Excel do mês ---------- */
+function rodBaixar(){
+  var R=rodResumo(), m=rodMes(), lojas=PZ.lojas||[];
+  carregarXLSX().then(function(){
+    var a1=[['Dia','Semana','Loja','Técnico','Aconteceu','Observação']];
+    R.us.forEach(function(u){
+      lojas.forEach(function(l){
+        var x=rodMarca(u.d, l.k); if(!x) return;
+        a1.push([u.ymd, ROD_DOW[u.dow], pzApelido(l), rodNome(x.tec),
+                 (x.fez===true?'foi':(x.fez===false?'não foi':'planejado')), x.obs||'']);
+      });
+    });
+    var a2=[['Técnico'].concat(lojas.map(pzApelido)).concat(['Total','Confirmadas'])];
+    rodTecs().forEach(function(t){
+      var p=R.porTec[t.id]||{n:0,feitas:0,lojas:{}};
+      a2.push([t.nome].concat(lojas.map(function(l){ return p.lojas[l.k]||0; })).concat([p.n, p.feitas]));
+    });
+    a2.push(['Por loja'].concat(lojas.map(function(l){ return (R.porLoja[l.k]||{n:0}).n; })).concat([R.total, R.feitas]));
+    var wb=XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(a1), 'Visitas');
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(a2), 'Técnico x loja');
+    XLSX.writeFile(wb, 'rodizio-pezzi-'+m+'.xlsx');
+  }).catch(falha('montar a planilha'));
+}
+
+Object.assign(window, { rodMesMudar:rodMesMudar, rodVer:rodVer, rodDiaIr:rodDiaIr, rodAbrir:rodAbrir,
+  rodHoje:rodHoje, rodFez:rodFez, rodMais:rodMais,
+  rodEsc:rodEsc, rodSalvar:rodSalvar, rodTecnicos:rodTecnicos, rodTecAdd:rodTecAdd, rodTecSalvar:rodTecSalvar,
+  rodMetaSalvar:rodMetaSalvar, rodBaixar:rodBaixar });
+
 function pzHistorico(box){
   var l=PZ.lojas.filter(function(x){ return x.k===PZ.loja; })[0]; if(!l) return;
   var cs=(PZ.cont[l.k]||[]).slice(0,8);
