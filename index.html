@@ -6889,13 +6889,24 @@ function salvarPrazo(el){
           totalMensal:c.totalMensal||0, credLimitePedido:lim, credPrazoPedido:prz,
           _assunto:tit, _motivo:campos.motivo||'', _detalhe:det, _fotos:(fs.fotos||[]).slice(0,3),
           _jaCliente:!!(c.pagamento==='boleto' || c.credPrazo) };
+  /* Marcar o cliente é o que faz o pedido aparecer na carteira e na lista de
+     Pedidos. Antes isto era pulado em silêncio para quem não é dono do cliente
+     (o analista que pede por outro vendedor): a autorização ia para o
+     financeiro e o pedido sumia do Comercial. Agora a regra do Firestore
+     permite, e se mesmo assim falhar a pessoa fica sabendo. */
+  var semMarca='';
   pedirCredito(c.id, d)
     .then(function(){
-      if(!podeEditar(c)) return;
       return updateDoc(doc(db,'comClientes',c.id), { pagamento:'boleto', credLimitePedido:lim, credPrazoPedido:prz,
-        credStatus:'pendente', credPedidoEm:agoraISO(), credPedidoPor:U.email, atualizadoEm:agoraISO(), atualizadoPor:U.email });
+        credStatus:'pendente', credPedidoEm:agoraISO(), credPedidoPor:U.email, atualizadoEm:agoraISO(), atualizadoPor:U.email })
+        .catch(function(e){ console.warn('marcar o crédito no cliente:', e); semMarca=(e&&e.code)||'erro'; });
     })
-    .then(function(){ toast('Pedido de prazo enviado ao financeiro.'); fecharModal(); })
+    .then(function(){
+      fecharModal();
+      if(semMarca) toast('Pedido enviado ao financeiro, mas não consegui marcar na ficha do cliente ('+semMarca
+        +'). Avise a diretoria: ele não vai aparecer na carteira nem em Pedidos até o financeiro responder.', true);
+      else toast('Pedido de prazo enviado ao financeiro.');
+    })
     .catch(function(e){ pare(); falha('enviar o pedido de prazo')(e); });
 }
 function solPorId(id){
