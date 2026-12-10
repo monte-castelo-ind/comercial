@@ -1004,6 +1004,19 @@ html[data-espelho="1"] ::-webkit-scrollbar{width:0;height:0;display:none}
 .pz-fbt:hover{border-color:var(--primary);color:var(--text)}
 .pz-fbt.on{border-color:var(--primary);color:var(--primary);background:var(--prim-suave)}
 .pm-lojas.dir{left:auto;right:0}
+.pz-ct{margin-bottom:14px;background:var(--card-2);border:1px solid var(--border);border-radius:16px;padding:14px}
+.pz-ct-t{font:800 26px 'Archivo',sans-serif}
+.pz-ct-b{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.pz-soc{display:none}
+@media(max-width:900px){
+  .pz-ct{padding:11px 12px;margin-bottom:11px;border-radius:14px}
+  .pz-ct-l{font-size:10.5px}
+  .pz-ct-t{font-size:19px;line-height:1.15}
+  .pz-ct-b{margin-top:9px;gap:6px;flex-wrap:nowrap}
+  .pz-ct-b .btn{flex:1;padding:9px 6px;font-size:12.5px;justify-content:center}
+  .pz-sop{display:none}
+  .pz-soc{display:inline}
+}
 /* um produto por linha (celular): total à vista, períodos ao tocar */
 .pm-cel{border-top:1px solid var(--border)}
 .pm-item{border-bottom:1px solid var(--border);padding:9px 0 10px}
@@ -9823,15 +9836,17 @@ function pzEstoque(box){
   var itens=todos.filter(function(x){ return pzFiltOk(x.it.n||pzNomeProd(l,x.it.c)); });
   var fh=pzFiltHtml(todos.map(function(x){ return x.it.n||pzNomeProd(l,x.it.c); }), itens.length, todos.length);
   box.innerHTML=h
-    +'<div class="cl-card" style="margin-bottom:14px;background:var(--card-2);border:1px solid var(--border);border-radius:16px;padding:14px">'
-      +'<div class="det-sec" style="border:none;padding:0;margin:0 0 2px">Última contagem</div>'
-      +'<div style="font:800 26px \'Archivo\',sans-serif">'+(c?fmtDia(c.data):'nunca contada')+'</div>'
+    /* cartão da última contagem: no celular ele encolhe e os botões ficam
+       numa linha só, com o nome curto, para não comer a lista de produtos */
+    +'<div class="cl-card pz-ct">'
+      +'<div class="det-sec pz-ct-l" style="border:none;padding:0;margin:0 0 2px">Última contagem</div>'
+      +'<div class="pz-ct-t">'+(c?fmtDia(c.data):'nunca contada')+'</div>'
       +'<div class="mini">'+(c?('por '+esc(c.nome||c.por||'')+' · '+(function(d){ return d<=0?'hoje':(d===1?'ontem':'há '+d+' dias'); })(difDias(c.data,hoje()))):'conte na próxima visita')
         +(risco?' · <b style="color:var(--red)">'+risco+(risco>1?' itens acabam':' item acaba')+' em menos de 2 dias</b>':'')+'</div>'
-      +'<div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">'
-      +'<button class="btn" onclick="pzContar()">✓ Nova contagem</button>'
-      +'<button class="btn btn-ghost" onclick="pzPedido()">⤓ Sugestão de pedido</button>'
-      +'<button class="btn btn-ghost" onclick="pzLista()">✎ Lista de contagem</button>'
+      +'<div class="pz-ct-b">'
+      +'<button class="btn" onclick="pzContar()">✓ <span class="pz-sop">Nova contagem</span><span class="pz-soc">Contar</span></button>'
+      +'<button class="btn btn-ghost" onclick="pzPedido()">⤓ <span class="pz-sop">Sugestão de pedido</span><span class="pz-soc">Pedido</span></button>'
+      +'<button class="btn btn-ghost" onclick="pzLista()">✎ <span class="pz-sop">Lista de contagem</span><span class="pz-soc">Lista</span></button>'
       +'</div></div>'
     + fh
     + (itens.length ? '' : '<div class="empty">Nenhum produto desse tipo na lista desta loja.</div>')
