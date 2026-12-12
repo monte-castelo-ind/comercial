@@ -10889,10 +10889,15 @@ function pzRodizio(box){
                        +'<button class="chip" onclick="rodBaixar()">⤓ Excel</button>'):'')
     +'</div></div>';
 
+  /* Sem técnico cadastrado a escala não parava de existir: visita lançada de
+     planilha entra sem nome e tem de aparecer do mesmo jeito. O aviso fica,
+     mas a grade continua sendo desenhada. */
   if(!rodTecs().length){
+    var temMarca=Object.keys(((ROD.doc&&ROD.doc.dias)||{})).length>0;
     h+='<div class="alert a-warn">Nenhum técnico cadastrado ainda.'
-      +(U.admin?' Toque em <b>Técnicos</b> para cadastrar os cinco.':' Peça à diretoria para cadastrar.')+'</div>';
-    box.innerHTML=h; return;
+      +(U.admin?' Toque em <b>Técnicos</b> para cadastrar os cinco.':' Peça à diretoria para cadastrar.')
+      +(temMarca?' As visitas já lançadas aparecem abaixo em cinza, com <b>?</b>, até alguém pôr o nome.':'')+'</div>';
+    if(!temMarca){ box.innerHTML=h; return; }
   }
   if(!(PZ.lojas||[]).length){ box.innerHTML=h+'<div class="empty">Nenhuma loja da rede carregada.</div>'; return; }
 
@@ -11056,7 +11061,9 @@ function rodImpParse(txt){
 }
 /* acha a loja pelo nome que a planilha usa (apelido, endereço ou bairro) */
 function rodImpCasar(nome){
-  var q=norm(nome).replace(/[^a-z0-9 ]/g,' ').split(' ').filter(function(w){ return w.length>2; });
+  /* norm() já devolve MAIÚSCULAS e só com letras e números, então é só partir
+     em palavras. (Antes isto filtrava por a-z minúsculo e não sobrava nada.) */
+  var q=norm(nome).split(' ').filter(function(w){ return w.length>2; });
   if(!q.length) return '';
   var melhor='', pts=0, empate=false;
   (PZ.lojas||[]).forEach(function(l){
