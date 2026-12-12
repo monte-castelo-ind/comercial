@@ -10915,11 +10915,13 @@ function pzRodizio(box){
     +'<div class="chips" style="margin:0">'
       +'<button class="chip'+(ROD.ver==='escala'?' on':'')+'" onclick="rodVer(\'escala\')">Escala</button>'
       +'<button class="chip'+(ROD.ver==='conf'?' on':'')+'" onclick="rodVer(\'conf\')">Conferência</button>'
-      +(U.admin?(cel ? '<button class="chip" onclick="rodMais()" aria-label="mais opções">⋯</button>'
-                     : '<button class="chip" onclick="rodTecnicos()">Técnicos</button>'
-                       +'<button class="chip" onclick="rodPDF()">⎙ PDF</button>'
-                       +'<button class="chip" onclick="rodImportar()">⇪ Lançar planilha</button>'
-                       +'<button class="chip" onclick="rodBaixar()">⤓ Excel</button>'):'')
+      /* o PDF e o Excel são para quem enxerga a aba; cadastrar técnico e lançar
+         planilha continuam com a diretoria */
+      +(cel ? '<button class="chip" onclick="rodMais()" aria-label="mais opções">⋯</button>'
+            : '<button class="chip" onclick="rodPDF()">⎙ PDF</button>'
+              +(U.admin?'<button class="chip" onclick="rodTecnicos()">Técnicos</button>'
+                        +'<button class="chip" onclick="rodImportar()">⇪ Lançar planilha</button>':'')
+              +'<button class="chip" onclick="rodBaixar()">⤓ Excel</button>')
     +'</div></div>';
 
   /* Sem técnico cadastrado a escala não parava de existir: visita lançada de
@@ -11047,8 +11049,12 @@ function rodFez(d, lojaK){
 /* no celular, Técnicos e Excel ficam atrás do ⋯ */
 function rodMais(){
   abrirModal({ titulo:'Rodízio', sub:nomeMes(rodMes()),
+    /* o que no computador são botões na barra, aqui é esta lista: tudo que
+       entrar lá tem de entrar aqui, senão some no celular */
     corpo:'<div class="rod-lista">'
-      +'<button class="rod-li" onclick="fecharModal();rodTecnicos()"><span class="rod-ln">Técnicos de panificação</span><span class="cl-ch">›</span></button>'
+      +'<button class="rod-li" onclick="fecharModal();rodPDF()"><span class="rod-ln">⎙ Escala em PDF (para mandar)</span><span class="cl-ch">›</span></button>'
+      +(U.admin?'<button class="rod-li" onclick="fecharModal();rodTecnicos()"><span class="rod-ln">Técnicos de panificação</span><span class="cl-ch">›</span></button>'
+                +'<button class="rod-li" onclick="fecharModal();rodImportar()"><span class="rod-ln">⇪ Lançar visitas de uma planilha</span><span class="cl-ch">›</span></button>':'')
       +'<button class="rod-li" onclick="fecharModal();rodBaixar()"><span class="rod-ln">⤓ Baixar o mês em Excel</span><span class="cl-ch">›</span></button>'
       +'</div>',
     botoes:[{ txt:'Fechar', cls:'btn-ghost', fn:fecharModal }] });
