@@ -10600,7 +10600,7 @@ function pzProdCard(l, x, dias){
     ? '<span style="color:'+(cor||'var(--muted)')+';font-weight:700">'+pzDuraTxt(s.cob)+'</span>'
     : '<span style="color:var(--amber);font-weight:700">não contado</span>');
   /* sem o peso em quilo aqui: a linha é curta e o quilo já está embaixo */
-  if(contado) det.push('tem <b>'+pzPct(s.qtd)+' pct</b>');
+  if(contado) det.push('tem <b>'+pzPct(s.qtd)+'</b>');   /* pzPct já escreve "pct" */
   /* o giro desce para a linha de baixo: o que decide o pedido é quanto dura
      e quanto tem na loja, e esses dois têm de caber sempre */
   var emb=pzEmbalagem(nome, x.it.c, s);
